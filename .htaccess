@@ -1,0 +1,14 @@
+Options -MultiViews
+RewriteEngine On
+
+# Блокируем доступ к скрытым/служебным файлам
+RewriteRule "(^|/)\.(?!well-known/)" - [F,L]
+RewriteRule "(^|/)(composer\.(json|lock)|package(-lock)?\.json|pnpm-lock\.yaml|tsconfig.*\.json|vite\.config\..*|eslint\.config\..*|README\.md|LICENSE)$" - [F,L,NC]
+
+# Если файл или директория реально существуют — отдаем как есть
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# Все остальное отправляем в единый entrypoint
+RewriteRule ^ index.php [QSA,L]

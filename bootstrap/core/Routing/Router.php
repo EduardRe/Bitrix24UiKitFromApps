@@ -1,0 +1,327 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Bootstrap\Core\Routing;
+
+use Bootstrap\Core\Validation\ValidationException;
+use Closure;
+use Flight;
+use RuntimeException;
+
+final class Router
+{
+    private array $prefixStack = [''];
+    private array $middlewareStack = [[]];
+    private array $routeMiddlewares = [];
+    private array $middlewareAliases = [];
+    private array $namedRoutes = [];
+    private $renderSpa;
+    private string $basePrefix;
+
+    public function __construct(private readonly string $basePath)
+    {
+        $normalizedBase = trim($this->basePath, '/');
+        $this->basePrefix = $normalizedBase === '' ? '' : '/' . $normalizedBase;
+    }
+
+    public function get(string $uri, callable|array|string $action): RouteDefinition
+    {
+        return $this->register('GET', $uri, $action);
+    }
+
+    public function post(string $uri, callable|array|string $action): RouteDefinition
+    {
+        return $this->register('POST', $uri, $action);
+    }
+
+    public function put(string $uri, callable|array|string $action): RouteDefinition
+    {
+        return $this->register('PUT', $uri, $action);
+    }
+
+    public function patch(string $uri, callable|array|string $action): RouteDefinition
+    {
+        return $this->register('PATCH', $uri, $action);
+    }
+
+    public function delete(string $uri, callable|array|string $action): RouteDefinition
+    {
+        return $this->register('DELETE', $uri, $action);
+    }
+
+    public function prefix(string $prefix, callable $callback): void
+    {
+        $currentPrefix = end($this->prefixStack) ?: '';
+        $this->prefixStack[] = $this->normalizeUri("{$currentPrefix}/{$prefix}");
+
+        try {
+            $callback();
+        } finally {
+            array_pop($this->prefixStack);
+        }
+    }
+
+    public function middleware(string|array $middleware, callable $callback): void
+    {
+        $current = end($this->middlewareStack) ?: [];
+        $merged = array_values(array_unique(array_merge($current, $this->normalizeMiddleware($middleware))));
+        $this->middlewareStack[] = $merged;
+
+        try {
+            $callback();
+        } finally {
+            array_pop($this->middlewareStack);
+        }
+    }
+
+    public function setMiddlewareAliases(array $aliases): void
+    {
+        $this->middlewareAliases = $aliases;
+    }
+
+    public function appendRouteMiddleware(string $method, string $uri, string|array $middleware): void
+    {
+        $key = $this->routeKey($method, $uri);
+        $current = $this->routeMiddlewares[$key] ?? [];
+        $this->routeMiddlewares[$key] = array_values(array_unique(array_merge($current, $this->normalizeMiddleware($middleware))));
+    }
+
+    public function fallback(callable $handler): void
+    {
+        $this->renderSpa = $handler;
+    }
+
+    public function nameRoute(string $name, string $method, string $uri): void
+    {
+        $this->namedRoutes[$name] = [
+            'method' => $method,
+            'uri' => $uri,
+        ];
+    }
+
+    public function url(string $name): string
+    {
+        if (!isset($this->namedRoutes[$name])) {
+            throw new RuntimeException("Route [{$name}] is not defined.");
+        }
+
+        $uri = $this->namedRoutes[$name]['uri'];
+        return $this->basePrefix . $uri;
+    }
+
+    public function basePath(): string
+    {
+        return $this->basePath;
+    }
+
+    public function run(): void
+    {
+        Flight::map('notFound', function (): void {
+            $requestPath = $this->requestPath();
+
+            if (str_starts_with($requestPath, '/api/')) {
+                Flight::json([
+                    'success' => false,
+                    'error' => 'Not found',
+                ], 404);
+                return;
+            }
+
+            if (!is_callable($this->renderSpa)) {
+                throw new RuntimeException('SPA fallback is not configured.');
+            }
+
+            ($this->renderSpa)();
+        });
+
+        Flight::start();
+    }
+
+    private function register(string $method, string $uri, callable|array|string $action): RouteDefinition
+    {
+        $prefix = end($this->prefixStack) ?: '';
+        $fullUri = $this->normalizeUri("{$prefix}/{$uri}");
+        $routeUri = $this->normalizeUri("{$this->basePrefix}{$fullUri}");
+        $routeKey = $this->routeKey($method, $fullUri);
+        $this->routeMiddlewares[$routeKey] = end($this->middlewareStack) ?: [];
+
+        Flight::route("{$method} {$routeUri}", function (...$params) use ($action, $method, $fullUri, $routeKey): void {
+            try {
+                $middlewares = $this->routeMiddlewares[$routeKey] ?? [];
+
+                $result = $this->runMiddlewarePipeline(
+                    $middlewares,
+                    fn (): mixed => $this->invokeAction($action, $params),
+                    $method,
+                    $fullUri,
+                    $params,
+                );
+            } catch (HttpException $e) {
+                $this->respondJson($e->payload(), $e->status());
+                return;
+            } catch (ValidationException $e) {
+                $this->respondJson([
+                    'message' => 'Validation failed',
+                    'errors' => $e->errors(),
+                ], 422);
+                return;
+            }
+
+            if (is_array($result)) {
+                Flight::json($result, 200, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                return;
+            }
+
+            if (is_string($result)) {
+                echo $result;
+            }
+        });
+
+        return new RouteDefinition($this, $method, $fullUri);
+    }
+
+    private function invokeAction(callable|array|string $action, array $params): mixed
+    {
+        if (is_callable($action)) {
+            return $action(...$params);
+        }
+
+        if (is_array($action) && count($action) === 2) {
+            [$class, $method] = $action;
+
+            if (!is_string($class) || !is_string($method)) {
+                throw new RuntimeException('Controller action is invalid.');
+            }
+
+            $instance = new $class();
+            return $instance->{$method}(...$params);
+        }
+
+        if (is_string($action) && str_contains($action, '@')) {
+            [$class, $method] = explode('@', $action, 2);
+            $instance = new $class();
+            return $instance->{$method}(...$params);
+        }
+
+        throw new RuntimeException('Unsupported route action.');
+    }
+
+    private function runMiddlewarePipeline(
+        array $middlewares,
+        Closure $handler,
+        string $method,
+        string $uri,
+        array $params,
+    ): mixed {
+        $context = [
+            'method' => $method,
+            'uri' => $uri,
+            'params' => $params,
+            'query' => $_GET,
+            'body' => $_POST,
+            'headers' => $this->requestHeaders(),
+        ];
+
+        $pipeline = array_reduce(
+            array_reverse($middlewares),
+            function (Closure $next, string $middlewareAlias): Closure {
+                return function (array $ctx) use ($next, $middlewareAlias): mixed {
+                    $class = $this->resolveMiddlewareClass($middlewareAlias);
+
+                    $middleware = new $class();
+                    if (!method_exists($middleware, 'handle')) {
+                        throw new RuntimeException("Middleware [{$middlewareAlias}] has no handle method.");
+                    }
+
+                    return $middleware->handle($ctx, $next);
+                };
+            },
+            fn (array $ctx): mixed => $handler(),
+        );
+
+        return $pipeline($context);
+    }
+
+    private function resolveMiddlewareClass(string $middlewareAlias): string
+    {
+        $class = $this->middlewareAliases[$middlewareAlias] ?? $middlewareAlias;
+        $class = ltrim($class, '\\');
+
+        if (!class_exists($class)) {
+            throw new RuntimeException("Middleware [{$middlewareAlias}] is not defined.");
+        }
+
+        return $class;
+    }
+
+    private function normalizeUri(string $uri): string
+    {
+        $segments = array_values(array_filter(explode('/', $uri), static fn (string $part): bool => $part !== ''));
+
+        return '/' . implode('/', $segments);
+    }
+
+    private function routeKey(string $method, string $uri): string
+    {
+        return strtoupper($method) . ' ' . $this->normalizeUri($uri);
+    }
+
+    private function normalizeMiddleware(string|array $middleware): array
+    {
+        if (is_string($middleware)) {
+            return [trim($middleware)];
+        }
+
+        return array_values(array_filter(array_map(
+            static fn (mixed $item): string => is_string($item) ? trim($item) : '',
+            $middleware,
+        )));
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function requestHeaders(): array
+    {
+        $headers = [];
+        foreach ($_SERVER as $key => $value) {
+            if (!is_string($value) || !str_starts_with($key, 'HTTP_')) {
+                continue;
+            }
+
+            $headerName = strtolower(str_replace('_', '-', substr($key, 5)));
+            $headers[$headerName] = $value;
+        }
+
+        return $headers;
+    }
+
+    private function requestPath(): string
+    {
+        $path = (string)(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/');
+        $base = $this->basePrefix;
+
+        if ($base !== '' && str_starts_with($path, $base)) {
+            $path = substr($path, strlen($base));
+            $path = $path === '' ? '/' : $path;
+        }
+
+        if (!str_starts_with($path, '/')) {
+            $path = '/' . $path;
+        }
+
+        return $path;
+    }
+
+    private function respondJson(array $payload, int $status): void
+    {
+        $httpStatus = ($status >= 100 && $status <= 599) ? $status : 500;
+
+        http_response_code($httpStatus);
+        header('Content-Type: application/json; charset=utf-8');
+
+        $encoded = json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        echo $encoded === false ? '{"message":"JSON encoding error"}' : $encoded;
+    }
+}
