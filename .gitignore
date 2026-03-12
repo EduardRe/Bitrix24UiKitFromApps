@@ -10,6 +10,7 @@ lerna-debug.log*
 node_modules
 dist
 cert
+hot
 .pnpm-store
 vendor
 dist-ssr

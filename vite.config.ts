@@ -11,14 +11,15 @@ export default defineConfig(({mode}): any => {
     let env = loadEnv(mode, process.cwd(), '');
     const publicDirectory = env.PUBLIC_DIRECTORY || 'public';
     const buildDirectory = env.BUILD_DIRECTORY || 'build';
-    const baseUrl = env.BASE_URL || '/';
+    const appBaseUrl = env.BASE_URL || '/';
+    const normalizedAppBaseUrl = appBaseUrl.endsWith('/') ? appBaseUrl : `${appBaseUrl}/`;
+    const assetBaseUrl = `${normalizedAppBaseUrl}${publicDirectory}/${buildDirectory}/`;
 
     return {
         appType: 'custom',
-        base: baseUrl,
+        base: mode === 'development' ? normalizedAppBaseUrl : assetBaseUrl,
         define: {
-            'import.meta.env.BASE_URL': JSON.stringify(baseUrl),
-            'BASE_URL': JSON.stringify(baseUrl),
+            'import.meta.env.APP_BASE_URL': JSON.stringify(normalizedAppBaseUrl),
         },
         build: {
             manifest: 'manifest.json',

@@ -23,7 +23,7 @@ const normalizeBasePath = (base: string): string => {
 }
 
 const resolveBasePath = (): string => {
-    const envBase = import.meta.env.BASE_URL
+    const envBase = (import.meta.env as ImportMetaEnv & { APP_BASE_URL?: string }).APP_BASE_URL
     if (envBase && envBase !== '/') {
         return normalizeBasePath(envBase)
     }
@@ -35,10 +35,10 @@ const resolveBasePath = (): string => {
     return normalizeBasePath(window.location.pathname)
 }
 
-const basePath = resolveBasePath()
 const appProps = typeof window !== 'undefined'
     ? (window as AppWindow).vite_vue_js_props
     : undefined
+const basePath = resolveBasePath()
 
 const csrfToken = appProps?.csrfToken ?? ''
 

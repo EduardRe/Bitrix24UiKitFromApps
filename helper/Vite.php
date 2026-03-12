@@ -2,6 +2,7 @@
 
 
 require_once __DIR__ . '/Env.php';
+require_once __DIR__ . '/View.php';
 
 use Vite\Env;
 

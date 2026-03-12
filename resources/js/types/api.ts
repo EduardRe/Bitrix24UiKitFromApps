@@ -8,7 +8,6 @@ export interface AppPingItem {
 
 export interface FrontendAppProps {
   appName?: string
-  basePath?: string
   csrfToken?: string
   api?: {
     ping?: string

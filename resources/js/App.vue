@@ -19,7 +19,7 @@ const tgLink = computed(() => {
 <template>
   <Suspense>
     <B24App>
-      <B24DashboardGroup>
+      <B24DashboardGroup class="relative">
         <B24SidebarLayout
           :use-light-content="false"
           :b24ui="{

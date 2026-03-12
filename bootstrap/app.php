@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Http\Middleware\CsrfMiddleware;
 use Bootstrap\Core\Routing\Route;
 use Bootstrap\Core\Routing\Router;
+use Vite\Env;
 
 require_once __DIR__ . '/../helper/Vite.php';
 
@@ -18,13 +19,19 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
     session_start();
 }
 
+Env::load();
+
 CsrfMiddleware::token();
 
 $documentRoot = rtrim(str_replace('\\', '/', (string)($_SERVER['DOCUMENT_ROOT'] ?? '')), '/');
 $appRoot = str_replace('\\', '/', (string)realpath(__DIR__ . '/..'));
 
+$configuredBasePath = trim((string) getenv('BASE_URL'));
 $basePath = '/';
-if ($documentRoot !== '' && str_starts_with($appRoot, $documentRoot)) {
+
+if ($configuredBasePath !== '') {
+    $basePath = '/' . trim($configuredBasePath, '/') . '/';
+} elseif ($documentRoot !== '' && str_starts_with($appRoot, $documentRoot)) {
     $relative = trim(substr($appRoot, strlen($documentRoot)), '/');
     $basePath = $relative === '' ? '/' : "/{$relative}/";
 }

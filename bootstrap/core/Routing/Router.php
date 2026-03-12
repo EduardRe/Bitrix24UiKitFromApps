@@ -129,7 +129,9 @@ final class Router
             }
 
             if (!is_callable($this->renderSpa)) {
-                throw new RuntimeException('SPA fallback is not configured.');
+                http_response_code(404);
+                echo 'Not Found';
+                return;
             }
 
             ($this->renderSpa)();
@@ -142,11 +144,10 @@ final class Router
     {
         $prefix = end($this->prefixStack) ?: '';
         $fullUri = $this->normalizeUri("{$prefix}/{$uri}");
-        $routeUri = $this->normalizeUri("{$this->basePrefix}{$fullUri}");
         $routeKey = $this->routeKey($method, $fullUri);
         $this->routeMiddlewares[$routeKey] = end($this->middlewareStack) ?: [];
 
-        Flight::route("{$method} {$routeUri}", function (...$params) use ($action, $method, $fullUri, $routeKey): void {
+        Flight::route("{$method} {$fullUri}", function (...$params) use ($action, $method, $fullUri, $routeKey): void {
             try {
                 $middlewares = $this->routeMiddlewares[$routeKey] ?? [];
 

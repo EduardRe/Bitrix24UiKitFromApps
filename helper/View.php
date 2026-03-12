@@ -1,0 +1,35 @@
+<?php
+
+declare(strict_types=1);
+
+use RuntimeException;
+
+if (!function_exists('view')) {
+    /**
+     * @param array<string, mixed> $data
+     */
+    function view(string $name, array $data = []): string
+    {
+        $normalized = str_replace(['\\', '.'], '/', trim($name));
+        $path = __DIR__ . '/../views/' . $normalized . '.php';
+
+        if (!is_file($path)) {
+            throw new RuntimeException("View [{$name}] not found.");
+        }
+
+        $props = $data['props'] ?? null;
+        if (is_array($props)) {
+            Vite::setProps($props);
+        }
+
+        unset($data['props']);
+
+        extract($data, EXTR_SKIP);
+
+        ob_start();
+        require $path;
+
+        $output = ob_get_clean();
+        return is_string($output) ? $output : '';
+    }
+}

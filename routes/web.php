@@ -2,4 +2,7 @@
 
 declare(strict_types=1);
 
-// Web routes placeholder.
+use App\Http\Controllers\HomeController;
+use Bootstrap\Core\Routing\Route;
+
+Route::get('/', [HomeController::class, '__invoke'])->name('home');

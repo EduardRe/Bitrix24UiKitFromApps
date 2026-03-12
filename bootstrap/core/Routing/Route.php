@@ -55,6 +55,11 @@ final class Route
         self::router()->fallback($handler);
     }
 
+    public static function url(string $name): string
+    {
+        return self::router()->url($name);
+    }
+
     private static function router(): Router
     {
         if (!self::$router) {

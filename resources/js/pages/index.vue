@@ -156,7 +156,11 @@ const cards = ref<PageCardProps[]>([
     <div
         class="mt-[96px] py-[96px] sm:py-[128px] lg:py-[160px] flex flex-col items-start sm:items-center justify-center gap-[20px]">
         <ProseH1 class="sm:text-center text-5xl sm:text-8xl font-bold mb-0">
-            Vue Starter Template 2
+            Vue Starter Template
+        </ProseH1>
+
+         <ProseH1 class="sm:text-center text-5xl sm:text-8xl font-bold mb-0">
+            Vue Starter Template
         </ProseH1>
 
         <ProseP class="sm:text-center sm:text-4xl">

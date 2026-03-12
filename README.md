@@ -35,28 +35,27 @@ BASE_URL="/local/appsBx24/exampleApp/"
 VITE_ROUTER_MODE=hash
 ```
 
-### Пример `index.php`
+### Что внутри
 
-```php
-<?php
-declare(strict_types=1);
+- Frontend: Vue 3, Vite, Vue Router, TypeScript
+- UI: `@bitrix24/b24ui-nuxt`, `@bitrix24/b24icons-vue`
+- Backend: PHP + Flight
+- HTTP-клиент: Axios
+- Views: PHP templates через `view(...)`
+- Front controller: `index.php`
+- Валидация: Laravel-подобные `rules`
+- Сборка фронтенда: `public/build`
 
-$router = require __DIR__ . '/bootstrap/web.php';
+### Структура проекта
 
-use App\Http\Middleware\CsrfMiddleware;
-
-Vite::setProps([
-    'appName' => 'Bitrix App Template',
-    'csrfToken' => CsrfMiddleware::token(),
-    'api' => [
-        'ping' => $router->url('api.ping'),
-    ],
-]);
-
-echo '<div id="app"></div>';
-Vite::asset(['resources/js/main.ts']);
-```
-
+- `index.php` — единая точка входа
+- `bootstrap/` — инициализация приложения и роутера
+- `routes/web.php` — web routes
+- `routes/api.php` — api routes
+- `app/Http/Controllers` — контроллеры
+- `views/` — PHP views
+- `resources/js/` — Vue frontend
+- `public/build/` — production build Vite
 
 ### Запуск в dev режиме
 
@@ -79,18 +78,36 @@ npm run build
 - SPA: `/local/appsBx24/exampleApp/`
 - API: `/local/appsBx24/exampleApp/api/v1/ping`
 
-### Пример API-запроса
+### Как работает backend
 
-- `GET /api/v1/ping?limit=3&status=ready`
-- Возвращает JSON-массив объектов.
+Приложение использует единый front controller:
 
-### Стек
+```php
+<?php
 
-- Frontend: Vue 3, Vite, Vue Router, Pinia, pinia-plugin-persistedstate, TypeScript
-- UI: `@bitrix24/b24ui-nuxt`, `@bitrix24/b24icons-vue`
-- Backend: PHP + Flight
-- HTTP-клиент: Axios
-- Валидация: Laravel-подобные `rules`
+declare(strict_types=1);
+
+$router = require __DIR__ . '/bootstrap/web.php';
+$router->run();
+```
+
+Роуты регистрируются в:
+
+- `routes/web.php`
+- `routes/api.php`
+
+Пример `routes/web.php`:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+use App\Http\Controllers\HomeController;
+use Bootstrap\Core\Routing\Route;
+
+Route::get('/', [HomeController::class, '__invoke'])->name('home');
+```
 
 ### Роутинг (Laravel-style)
 
@@ -98,10 +115,90 @@ npm run build
 Route::prefix('api/v1', static function (): void {
     Route::middleware('csrf', static function (): void {
         Route::get('/ping', [PingController::class, '__invoke'])->name('api.ping');
-        Route::post('/ping', [PingController::class, 'store']);
+        Route::post('/ping', [PingController::class, 'store'])->name('api.ping.store');
     });
 });
 ```
+
+### Views
+
+PHP templates лежат в `views/`.
+
+Контроллер может возвращать view в стиле Laravel:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers;
+
+use App\Http\Middleware\CsrfMiddleware;
+use Bootstrap\Core\Routing\Route;
+
+final class HomeController
+{
+    public function __invoke(): string
+    {
+        $appName = 'Bitrix App Template';
+        $pageTitle = 'Title';
+
+        return view('app', [
+            'appName' => $appName,
+            'pageTitle' => $pageTitle,
+            'props' => [
+                'appName' => $appName,
+                'csrfToken' => CsrfMiddleware::token(),
+                'api' => [
+                    'ping' => Route::url('api.ping'),
+                ],
+            ],
+        ]);
+    }
+}
+```
+
+### Как работает `view(...)`
+
+- обычные данные попадают в PHP view как переменные
+- специальный ключ `props` автоматически передается во frontend через `Vite::setProps(...)`
+- во view переменная `props` не пробрасывается
+
+Пример `views/app.php`:
+
+```php
+<?php
+
+declare(strict_types=1);
+?>
+<?php /** @var string $appName */ ?>
+<?php /** @var string $pageTitle */ ?>
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') ?></title>
+</head>
+<body data-app-name="<?= htmlspecialchars($appName, ENT_QUOTES, 'UTF-8') ?>">
+<div id="app"></div>
+<?php Vite::asset(['resources/js/main.ts']); ?>
+</body>
+</html>
+```
+
+### Frontend props
+
+Данные из `props` доступны во frontend через:
+
+```ts
+window.vite_vue_js_props
+```
+
+### Пример API-запроса
+
+- `GET /api/v1/ping?limit=3&status=ready`
+- Возвращает JSON-массив объектов.
 
 ### Middleware и конфиг
 
@@ -148,7 +245,13 @@ Route::prefix('api/v1', static function (): void {
 - Через alias: `Route::middleware('csrf', ...)`
 - Через FQCN: `Route::middleware(\App\Http\Middleware\CsrfMiddleware::class, ...)`
 
-CSRF-токен передается во фронт через `Vite::setProps(...)` и автоматически подставляется в `axios` в `resources/js/main.ts`.
+CSRF-токен передается во фронт через `view(..., ['props' => [...]])` и автоматически подставляется в `axios` в `resources/js/main.ts`.
+
+### 404 и fallback
+
+- для API отсутствующие маршруты возвращают JSON 404
+- для web routes отсутствующие маршруты возвращают обычный HTTP 404
+- если нужен SPA fallback, его можно зарегистрировать отдельно через `Route::fallback(...)`
 
 
 ### Ссылки
