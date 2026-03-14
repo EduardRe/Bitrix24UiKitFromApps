@@ -37,6 +37,12 @@ VITE_ROUTER_MODE=hash
 APP_USE_INDEX_PHP_FALLBACK=false
 # Автоподключение Bitrix core (только для коробки)
 APP_AUTOLOAD_BITRIX_CORE=false
+# Защита от прямого открытия /local/... (только через контекст Bitrix App)
+APP_BX24_GUARD_ENABLED=false
+# Режим: balanced (iframe ИЛИ marketplace referer) / strict (iframe И marketplace referer)
+APP_BX24_GUARD_MODE=balanced
+# TTL fallback (сек), если AUTH_EXPIRES не пришел в handshake
+APP_BX24_GUARD_TTL=3600
 ```
 
 ### Что внутри
@@ -121,6 +127,21 @@ APP_AUTOLOAD_BITRIX_CORE=true
 - подключает `$_SERVER['DOCUMENT_ROOT'] . '/bitrix/modules/main/include/prolog_before.php'`
 - проверяет существование файла и выбрасывает ошибку, если файл не найден
 
+### Защита от прямого открытия `/local/...`
+
+Доступ к web-маршрутам можно ограничить только контекстом Bitrix App через middleware `bx24.guard`.
+
+Переменные:
+
+- `APP_BX24_GUARD_ENABLED=true|false` — включение/выключение защиты
+- `APP_BX24_GUARD_MODE=balanced|strict`
+- `APP_BX24_GUARD_TTL=3600` — fallback TTL в секундах
+
+Режимы:
+
+- `balanced` — запрос пропускается при наличии активного handshake в сессии и хотя бы одного признака контекста (`iframe` или marketplace referer)
+- `strict` — запрос пропускается при наличии активного handshake в сессии и одновременно двух признаков (`iframe` и marketplace referer)
+
 Пример `routes/web.php`:
 
 ```php
@@ -129,9 +150,13 @@ APP_AUTOLOAD_BITRIX_CORE=true
 declare(strict_types=1);
 
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\InstallController;
 use Bootstrap\Core\Routing\Route;
 
-Route::get('/', [HomeController::class, '__invoke'])->name('home');
+Route::middleware('bx24.guard', static function (): void {
+    Route::match(['get', 'post'], '/', [HomeController::class, '__invoke'])->name('home');
+    Route::post('/v1/install', [InstallController::class, 'install']);
+});
 ```
 
 ### Роутинг (Laravel-style)
