@@ -19,6 +19,33 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
 
 Env::load();
 
+$autoloadBitrixCore = filter_var(
+    getenv('APP_AUTOLOAD_BITRIX_CORE') ?: 'false',
+    FILTER_VALIDATE_BOOLEAN
+);
+
+if ($autoloadBitrixCore) {
+    $bitrixPrologPath = rtrim((string) ($_SERVER['DOCUMENT_ROOT'] ?? ''), '/\\')
+        . '/bitrix/modules/main/include/prolog_before.php';
+
+    if (!is_file($bitrixPrologPath)) {
+        throw new RuntimeException(sprintf(
+            'Bitrix core autoload is enabled, but file not found: %s',
+            $bitrixPrologPath,
+        ));
+    }
+
+    if (!defined('NO_KEEP_STATISTIC')) {
+        define('NO_KEEP_STATISTIC', true);
+    }
+
+    if (!defined('NOT_CHECK_PERMISSIONS')) {
+        define('NOT_CHECK_PERMISSIONS', true);
+    }
+
+    require_once $bitrixPrologPath;
+}
+
 CsrfMiddleware::token();
 
 $documentRoot = rtrim(str_replace('\\', '/', (string)($_SERVER['DOCUMENT_ROOT'] ?? '')), '/');

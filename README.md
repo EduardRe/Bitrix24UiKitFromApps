@@ -35,6 +35,8 @@ BASE_URL="/local/appsBx24/exampleApp/"
 VITE_ROUTER_MODE=hash
 # Fallback для серверов без rewrite: ссылки будут вида /index.php/...
 APP_USE_INDEX_PHP_FALLBACK=false
+# Автоподключение Bitrix core (только для коробки)
+APP_AUTOLOAD_BITRIX_CORE=false
 ```
 
 ### Что внутри
@@ -104,6 +106,20 @@ $router->run();
 
 - `routes/web.php`
 - `routes/api.php`
+
+### Автоподключение ядра Bitrix
+
+Для коробки можно включить автоматическое подключение ядра до обработки роутов:
+
+```dotenv
+APP_AUTOLOAD_BITRIX_CORE=true
+```
+
+При включении флага приложение:
+
+- определяет `NO_KEEP_STATISTIC` и `NOT_CHECK_PERMISSIONS`
+- подключает `$_SERVER['DOCUMENT_ROOT'] . '/bitrix/modules/main/include/prolog_before.php'`
+- проверяет существование файла и выбрасывает ошибку, если файл не найден
 
 Пример `routes/web.php`:
 
