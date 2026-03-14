@@ -1,11 +1,16 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers;
 
-final class InstallController {
-    public function install() {
+use Bootstrap\Core\Support\View;
 
-        return view('app_install', [
+final class InstallController
+{
+    public function install(): string
+    {
+        return View::render('app_install', [
             'appName' => 'Установка приложения',
             'pageTitle' => 'Установка приложения',
         ]);

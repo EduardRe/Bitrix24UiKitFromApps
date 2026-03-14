@@ -5,9 +5,7 @@ declare(strict_types=1);
 use App\Http\Middleware\CsrfMiddleware;
 use Bootstrap\Core\Routing\Route;
 use Bootstrap\Core\Routing\Router;
-use Vite\Env;
-
-require_once __DIR__ . '/../helper/Vite.php';
+use Bootstrap\Core\Support\Env;
 
 $autoloadPath = __DIR__ . '/../vendor/autoload.php';
 if (!is_file($autoloadPath)) {

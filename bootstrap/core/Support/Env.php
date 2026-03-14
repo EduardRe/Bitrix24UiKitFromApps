@@ -1,7 +1,10 @@
 <?php
 
-namespace Vite;
-class Env
+declare(strict_types=1);
+
+namespace Bootstrap\Core\Support;
+
+final class Env
 {
     private static bool $loaded = false;
 
@@ -11,35 +14,26 @@ class Env
             return true;
         }
 
-        if (!file_exists(self::getPathEnvFile())) {
+        $envPath = self::path();
+        if (!is_file($envPath)) {
             return false;
         }
 
-        self::loadEnv();
+        $lines = file($envPath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+        if ($lines === false) {
+            return false;
+        }
 
-        self::$loaded = true;
-        return true;
-    }
-
-    private static function loadEnv(): void
-    {
-        $lines = file(self::getPathEnvFile(), FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
         foreach ($lines as $line) {
-
-            if (str_starts_with(trim($line), '#')) {
-                continue;
-            }
-
-            if (!str_contains($line, '=')) {
+            $line = trim($line);
+            if ($line === '' || str_starts_with($line, '#') || !str_contains($line, '=')) {
                 continue;
             }
 
             [$key, $value] = explode('=', $line, 2);
-
             $key = trim($key);
             $value = trim($value);
 
-            // Убираем кавычки вокруг значения, если они есть
             if (
                 (str_starts_with($value, '"') && str_ends_with($value, '"')) ||
                 (str_starts_with($value, "'") && str_ends_with($value, "'"))
@@ -48,22 +42,26 @@ class Env
             }
 
             $value = self::expandVariables($value);
-
             $_ENV[$key] = $value;
-            putenv("$key=$value");
+            putenv("{$key}={$value}");
         }
+
+        self::$loaded = true;
+        return true;
     }
 
     private static function expandVariables(string $value): string
     {
-        return preg_replace_callback('/\${([^}]+)}/', function ($match) {
+        $result = preg_replace_callback('/\${([^}]+)}/', static function (array $match): string {
             $key = trim($match[1]);
-            return $_ENV[$key] ?? getenv($key) ?? $match[0];
+            return (string) ($_ENV[$key] ?? getenv($key) ?? $match[0]);
         }, $value);
+
+        return $result ?? $value;
     }
 
-    private static function getPathEnvFile(): string
+    private static function path(): string
     {
-        return __DIR__ . '/../.env';
+        return dirname(__DIR__, 3) . '/.env';
     }
 }

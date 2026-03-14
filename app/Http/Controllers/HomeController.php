@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Middleware\CsrfMiddleware;
 use Bootstrap\Core\Routing\Route;
+use Bootstrap\Core\Support\View;
 
 final class HomeController
 {
@@ -14,7 +15,7 @@ final class HomeController
         $appName = 'Bitrix App Template';
         $pageTitle = 'Title';
 
-        return view('app', [
+        return View::render('app', [
             'appName' => $appName,
             'pageTitle' => $pageTitle,
             'props' => [

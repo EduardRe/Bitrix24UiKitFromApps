@@ -2,16 +2,19 @@
 
 declare(strict_types=1);
 
+namespace Bootstrap\Core\Support;
+
 use RuntimeException;
 
-if (!function_exists('view')) {
+final class View
+{
     /**
      * @param array<string, mixed> $data
      */
-    function view(string $name, array $data = []): string
+    public static function render(string $name, array $data = []): string
     {
         $normalized = str_replace(['\\', '.'], '/', trim($name));
-        $path = __DIR__ . '/../views/' . $normalized . '.php';
+        $path = dirname(__DIR__, 3) . '/views/' . $normalized . '.php';
 
         if (!is_file($path)) {
             throw new RuntimeException("View [{$name}] not found.");

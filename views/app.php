@@ -1,6 +1,8 @@
 <?php
 
 declare(strict_types=1);
+
+use Bootstrap\Core\Support\Vite;
 ?>
 <?php /** @var string $appName */ ?>
 <?php /** @var string $pageTitle */ ?>
