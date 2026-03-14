@@ -36,7 +36,12 @@ if ($configuredBasePath !== '') {
     $basePath = $relative === '' ? '/' : "/{$relative}/";
 }
 
-$router = new Router($basePath);
+$useIndexPhpFallback = filter_var(
+    getenv('APP_USE_INDEX_PHP_FALLBACK') ?: 'false',
+    FILTER_VALIDATE_BOOLEAN
+);
+
+$router = new Router($basePath, $useIndexPhpFallback);
 $middlewareAliasesPath = __DIR__ . '/../config/middleware.php';
 $middlewareAliases = is_file($middlewareAliasesPath)
     ? require $middlewareAliasesPath

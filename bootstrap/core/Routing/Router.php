@@ -19,8 +19,10 @@ final class Router
     private $renderSpa;
     private string $basePrefix;
 
-    public function __construct(private readonly string $basePath)
-    {
+    public function __construct(
+        private readonly string $basePath,
+        private readonly bool $useIndexPhpFallback = false,
+    ) {
         $normalizedBase = trim($this->basePath, '/');
         $this->basePrefix = $normalizedBase === '' ? '' : '/' . $normalizedBase;
     }
@@ -107,7 +109,8 @@ final class Router
         }
 
         $uri = $this->namedRoutes[$name]['uri'];
-        return $this->basePrefix . $uri;
+
+        return $this->publicRouteUri($uri, $this->useIndexPhpFallback);
     }
 
     public function basePath(): string
@@ -147,7 +150,7 @@ final class Router
         $routeKey = $this->routeKey($method, $fullUri);
         $this->routeMiddlewares[$routeKey] = end($this->middlewareStack) ?: [];
 
-        Flight::route("{$method} {$fullUri}", function (...$params) use ($action, $method, $fullUri, $routeKey): void {
+        $handler = function (...$params) use ($action, $method, $fullUri, $routeKey): void {
             try {
                 $middlewares = $this->routeMiddlewares[$routeKey] ?? [];
 
@@ -177,7 +180,11 @@ final class Router
             if (is_string($result)) {
                 echo $result;
             }
-        });
+        };
+
+        foreach ($this->routeUrisForRegistration($fullUri) as $routeUri) {
+            Flight::route("{$method} {$routeUri}", $handler);
+        }
 
         return new RouteDefinition($this, $method, $fullUri);
     }
@@ -308,6 +315,11 @@ final class Router
             $path = $path === '' ? '/' : $path;
         }
 
+        if ($this->useIndexPhpFallback && str_starts_with($path, '/index.php')) {
+            $path = substr($path, strlen('/index.php'));
+            $path = $path === '' ? '/' : $path;
+        }
+
         if (!str_starts_with($path, '/')) {
             $path = '/' . $path;
         }
@@ -324,5 +336,32 @@ final class Router
 
         $encoded = json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         echo $encoded === false ? '{"message":"JSON encoding error"}' : $encoded;
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private function routeUrisForRegistration(string $uri): array
+    {
+        // Регистрируем несколько форм одного и того же маршрута,
+        // чтобы одинаково работать за разными прокси/веб-серверами.
+        $routeUris = [
+            $this->normalizeUri($uri),
+            $this->publicRouteUri($uri, false),
+            $this->normalizeUri('/index.php' . $uri),
+        ];
+
+        if ($this->useIndexPhpFallback) {
+            $routeUris[] = $this->publicRouteUri($uri, true);
+        }
+
+        return array_values(array_unique($routeUris));
+    }
+
+    private function publicRouteUri(string $uri, bool $withIndexPhp): string
+    {
+        $prefix = $withIndexPhp ? '/index.php' : '';
+
+        return $this->normalizeUri("{$this->basePrefix}{$prefix}{$uri}");
     }
 }
