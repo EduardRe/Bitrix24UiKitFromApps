@@ -348,6 +348,15 @@ Route::prefix('api/v1', static function (): void {
 - Через alias: `Route::middleware('csrf', ...)`
 - Через FQCN: `Route::middleware(\App\Http\Middleware\CsrfMiddleware::class, ...)`
 
+Можно использовать несколько middleware сразу:
+
+```php
+Route::middleware(['csrf', \App\Http\Middleware\SomeMiddleware::class], static function (): void {
+    Route::match(['get', 'post'], '/secure/demo', [DemoController::class, 'index'])
+        ->name('api.secure.demo');
+});
+```
+
 CSRF-токен передается во фронт через `View::render(..., ['props' => [...]])` и автоматически подставляется в `axios` в `resources/js/main.ts`.
 
 ### 404 и fallback

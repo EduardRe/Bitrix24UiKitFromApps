@@ -17,6 +17,12 @@ Route::prefix('api/v1', static function (): void {
         // Route::patch('/items/@id:[0-9]+', [ItemsController::class, 'patch'])->name('api.items.patch');
         // Route::delete('/items/@id:[0-9]+', [ItemsController::class, 'destroy'])->name('api.items.destroy');
 
+        // Пример нескольких middleware для группы (alias + FQCN):
+        // Route::middleware(['csrf', \App\Http\Middleware\SomeMiddleware::class], static function (): void {
+        //     Route::match(['get', 'post'], '/secure/demo', [DemoController::class, 'index'])
+        //         ->name('api.secure.demo');
+        // });
+
         // Пример необязательного параметра:
         // - /api/v1/reports
         // - /api/v1/reports/day
