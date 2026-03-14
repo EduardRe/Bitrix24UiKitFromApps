@@ -281,6 +281,20 @@ final class PingController
 - Возвращает JSON-массив объектов.
 - Невалидный JSON body возвращает `400` с сообщением `Invalid JSON payload`.
 
+### Сервисы
+
+Сервисы размещаются в `app/Services`.
+
+Рекомендуемая структура:
+
+- `app/Services/Bx24/*` — обертки над Bitrix API (`CUser`, `CCrm*` и т.д.)
+- `app/Services/*` — прикладные сервисы уровня приложения
+
+Примеры в проекте:
+
+- `app/Services/Bx24/UserService.php` — пример обертки над `CUser`
+- `app/Services/ExampleService.php` — пример сервиса, который использует `UserService`
+
 ### Middleware и конфиг
 
 Регистрация middleware вынесена в конфиг, чтобы не менять ядро.
