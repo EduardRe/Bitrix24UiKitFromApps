@@ -40,6 +40,11 @@ final class Route
         return self::router()->delete($uri, $action);
     }
 
+    public static function match(array $methods, string $uri, callable|array|string $action): RouteGroupDefinition
+    {
+        return self::router()->match($methods, $uri, $action);
+    }
+
     public static function prefix(string $prefix, callable $callback): void
     {
         self::router()->prefix($prefix, $callback);

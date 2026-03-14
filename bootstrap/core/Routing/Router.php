@@ -57,6 +57,22 @@ final class Router
         return $this->register('DELETE', $uri, $action);
     }
 
+    public function match(array $methods, string $uri, callable|array|string $action): RouteGroupDefinition
+    {
+        $definitions = [];
+
+        foreach ($methods as $method) {
+            if (!is_string($method) || trim($method) === '') {
+                throw new RuntimeException('Route method in match() must be a non-empty string.');
+            }
+
+            $normalizedMethod = strtoupper(trim($method));
+            $definitions[] = $this->register($normalizedMethod, $uri, $action);
+        }
+
+        return new RouteGroupDefinition($definitions);
+    }
+
     public function prefix(string $prefix, callable $callback): void
     {
         $currentPrefix = end($this->prefixStack) ?: '';

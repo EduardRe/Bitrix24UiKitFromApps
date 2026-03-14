@@ -145,6 +145,14 @@ Route::prefix('api/v1', static function (): void {
 });
 ```
 
+Для объединения нескольких HTTP-методов у одного URI можно использовать `match`:
+
+```php
+Route::match(['get', 'post'], '/', [HomeController::class, '__invoke'])->name('home');
+```
+
+Регистр методов не важен: `['get', 'post']` и `['GET', 'POST']` работают одинаково.
+
 ### Views
 
 PHP templates лежат в `views/`.
