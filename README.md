@@ -33,15 +33,17 @@ APP_URL="${PROTOCOL}://${HOST}"
 BASE_URL="/local/appsBx24/exampleApp/"
 # Режим роутера: hash (без server rewrite) или history (нужен rewrite на index.php)
 VITE_ROUTER_MODE=hash
+# Fallback для серверов без rewrite: ссылки будут вида /index.php/...
+APP_USE_INDEX_PHP_FALLBACK=false
 ```
 
 ### Что внутри
 
-- Frontend: Vue 3, Vite, Vue Router, TypeScript
+- Frontend: Vue 3, Vite, Vue Router, Pinia, pinia-plugin-persistedstate, TypeScript
 - UI: `@bitrix24/b24ui-nuxt`, `@bitrix24/b24icons-vue`
 - Backend: PHP + Flight
 - HTTP-клиент: Axios
-- Views: PHP templates через `view(...)`
+- Views: PHP templates через `Bootstrap\Core\Support\View::render(...)`
 - Front controller: `index.php`
 - Валидация: Laravel-подобные `rules`
 - Сборка фронтенда: `public/build`
@@ -50,6 +52,7 @@ VITE_ROUTER_MODE=hash
 
 - `index.php` — единая точка входа
 - `bootstrap/` — инициализация приложения и роутера
+- `bootstrap/core/Support` — инфраструктурные сервисы (`Env`, `View`, `Vite`)
 - `routes/web.php` — web routes
 - `routes/api.php` — api routes
 - `app/Http/Controllers` — контроллеры
@@ -141,6 +144,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Middleware\CsrfMiddleware;
 use Bootstrap\Core\Routing\Route;
+use Bootstrap\Core\Support\View;
 
 final class HomeController
 {
@@ -149,7 +153,7 @@ final class HomeController
         $appName = 'Bitrix App Template';
         $pageTitle = 'Title';
 
-        return view('app', [
+        return View::render('app', [
             'appName' => $appName,
             'pageTitle' => $pageTitle,
             'props' => [
@@ -164,7 +168,7 @@ final class HomeController
 }
 ```
 
-### Как работает `view(...)`
+### Как работает `View::render(...)`
 
 - обычные данные попадают в PHP view как переменные
 - специальный ключ `props` автоматически передается во frontend через `Vite::setProps(...)`
@@ -176,6 +180,8 @@ final class HomeController
 <?php
 
 declare(strict_types=1);
+
+use Bootstrap\Core\Support\Vite;
 ?>
 <?php /** @var string $appName */ ?>
 <?php /** @var string $pageTitle */ ?>
@@ -251,7 +257,7 @@ Route::prefix('api/v1', static function (): void {
 - Через alias: `Route::middleware('csrf', ...)`
 - Через FQCN: `Route::middleware(\App\Http\Middleware\CsrfMiddleware::class, ...)`
 
-CSRF-токен передается во фронт через `view(..., ['props' => [...]])` и автоматически подставляется в `axios` в `resources/js/main.ts`.
+CSRF-токен передается во фронт через `View::render(..., ['props' => [...]])` и автоматически подставляется в `axios` в `resources/js/main.ts`.
 
 ### 404 и fallback
 
