@@ -6,36 +6,43 @@ namespace App\Http\Middleware;
 
 use Bootstrap\Core\Routing\HttpException;
 use Closure;
+use Symfony\Component\HttpFoundation\Request;
 
-final class CsrfMiddleware {
+final class CsrfMiddleware
+{
     private const TOKEN_KEY = '_csrf_token';
 
     /**
      * @param array{
-     *   method: string,
-     *   uri: string,
-     *   query: array<string, mixed>,
-     *   body: array<string, mixed>,
-     *   headers: array<string, string>
+     *   method?: string,
+     *   uri?: string,
+     *   params?: array<int, mixed>,
+     *   request?: Request
      * } $context
      */
-    public function handle(array $context, Closure $next): mixed {
+    public function handle(array $context, Closure $next): mixed
+    {
         $config = require __DIR__ . '/../../../config/csrf.php';
 
         $this->ensureToken();
 
-        $method = strtoupper((string)($context['method'] ?? 'GET'));
+        $request = $this->resolveRequest($context);
+        $method = strtoupper($request?->getMethod() ?? (string) ($context['method'] ?? 'GET'));
         if (in_array($method, ['GET', 'HEAD', 'OPTIONS'], true)) {
             return $next($context);
         }
 
-        $uri = (string)($context['uri'] ?? '/');
-        if ($this->isExcepted($uri, (array)($config['except'] ?? []))) {
+        $uri = (string) ($context['uri'] ?? '/');
+        if ($this->isExcepted($uri, (array) ($config['except'] ?? []))) {
             return $next($context);
         }
 
-        $provided = (string)($context['headers']['x-csrf-token'] ?? ($context['body']['_token'] ?? ''));
-        $sessionToken = (string)($_SESSION[self::TOKEN_KEY] ?? '');
+        $provided = $request?->headers->get('X-CSRF-Token')
+            ?? $request?->request->get('_token')
+            ?? '';
+
+        $provided = (string) $provided;
+        $sessionToken = (string) ($_SESSION[self::TOKEN_KEY] ?? '');
 
         if ($provided === '' || $sessionToken === '' || !hash_equals($sessionToken, $provided)) {
             throw new HttpException(419, [
@@ -46,7 +53,8 @@ final class CsrfMiddleware {
         return $next($context);
     }
 
-    public static function token(): string {
+    public static function token(): string
+    {
         if (session_status() !== PHP_SESSION_ACTIVE) {
             session_start();
         }
@@ -58,14 +66,16 @@ final class CsrfMiddleware {
         return $_SESSION[self::TOKEN_KEY];
     }
 
-    private function ensureToken(): void {
+    private function ensureToken(): void
+    {
         self::token();
     }
 
     /**
      * @param array<int, string> $patterns
      */
-    private function isExcepted(string $uri, array $patterns): bool {
+    private function isExcepted(string $uri, array $patterns): bool
+    {
         $path = '/' . ltrim($uri, '/');
 
         foreach ($patterns as $pattern) {
@@ -77,5 +87,14 @@ final class CsrfMiddleware {
         }
 
         return false;
+    }
+
+    /**
+     * @param array<string, mixed> $context
+     */
+    private function resolveRequest(array $context): ?Request
+    {
+        $request = $context['request'] ?? null;
+        return $request instanceof Request ? $request : null;
     }
 }

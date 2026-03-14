@@ -5,27 +5,18 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api;
 
 use App\Http\Requests\Api\PingRequest;
+use Symfony\Component\HttpFoundation\Request;
 
 final class PingController
 {
-    public function __invoke(): array
+    public function __invoke(Request $request): array
     {
-        return $this->makeItems($_GET);
+        return $this->makeItems($request->query->all());
     }
 
-    public function store(): array
+    public function store(Request $request): array
     {
-        $payload = $_POST;
-
-        if ($payload === []) {
-            $raw = (string) file_get_contents('php://input');
-            $decoded = json_decode($raw, true);
-            if (is_array($decoded)) {
-                $payload = $decoded;
-            }
-        }
-
-        return $this->makeItems($payload);
+        return $this->makeItems($request->getPayload()->all());
     }
 
     /**

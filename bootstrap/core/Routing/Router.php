@@ -7,7 +7,12 @@ namespace Bootstrap\Core\Routing;
 use Bootstrap\Core\Validation\ValidationException;
 use Closure;
 use Flight;
+use ReflectionFunction;
+use ReflectionMethod;
+use ReflectionNamedType;
 use RuntimeException;
+use Symfony\Component\HttpFoundation\Exception\JsonException as HttpJsonException;
+use Symfony\Component\HttpFoundation\Request;
 
 final class Router
 {
@@ -152,17 +157,24 @@ final class Router
 
         $handler = function (...$params) use ($action, $method, $fullUri, $routeKey): void {
             try {
+                $request = Request::createFromGlobals();
                 $middlewares = $this->routeMiddlewares[$routeKey] ?? [];
 
                 $result = $this->runMiddlewarePipeline(
                     $middlewares,
-                    fn (): mixed => $this->invokeAction($action, $params),
+                    fn (): mixed => $this->invokeAction($action, $params, $request),
                     $method,
                     $fullUri,
                     $params,
+                    $request,
                 );
             } catch (HttpException $e) {
                 $this->respondJson($e->payload(), $e->status());
+                return;
+            } catch (HttpJsonException) {
+                $this->respondJson([
+                    'message' => 'Invalid JSON payload',
+                ], 400);
                 return;
             } catch (ValidationException $e) {
                 $this->respondJson([
@@ -189,10 +201,10 @@ final class Router
         return new RouteDefinition($this, $method, $fullUri);
     }
 
-    private function invokeAction(callable|array|string $action, array $params): mixed
+    private function invokeAction(callable|array|string $action, array $params, Request $request): mixed
     {
         if (is_callable($action)) {
-            return $action(...$params);
+            return $this->invokeCallable($action, $params, $request);
         }
 
         if (is_array($action) && count($action) === 2) {
@@ -203,13 +215,13 @@ final class Router
             }
 
             $instance = new $class();
-            return $instance->{$method}(...$params);
+            return $this->invokeCallable([$instance, $method], $params, $request);
         }
 
         if (is_string($action) && str_contains($action, '@')) {
             [$class, $method] = explode('@', $action, 2);
             $instance = new $class();
-            return $instance->{$method}(...$params);
+            return $this->invokeCallable([$instance, $method], $params, $request);
         }
 
         throw new RuntimeException('Unsupported route action.');
@@ -221,14 +233,13 @@ final class Router
         string $method,
         string $uri,
         array $params,
+        Request $request,
     ): mixed {
         $context = [
             'method' => $method,
             'uri' => $uri,
             'params' => $params,
-            'query' => $_GET,
-            'body' => $_POST,
-            'headers' => $this->requestHeaders(),
+            'request' => $request,
         ];
 
         $pipeline = array_reduce(
@@ -287,24 +298,6 @@ final class Router
         )));
     }
 
-    /**
-     * @return array<string, string>
-     */
-    private function requestHeaders(): array
-    {
-        $headers = [];
-        foreach ($_SERVER as $key => $value) {
-            if (!is_string($value) || !str_starts_with($key, 'HTTP_')) {
-                continue;
-            }
-
-            $headerName = strtolower(str_replace('_', '-', substr($key, 5)));
-            $headers[$headerName] = $value;
-        }
-
-        return $headers;
-    }
-
     private function requestPath(): string
     {
         $path = (string)(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/');
@@ -336,6 +329,57 @@ final class Router
 
         $encoded = json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         echo $encoded === false ? '{"message":"JSON encoding error"}' : $encoded;
+    }
+
+    private function invokeCallable(callable|array $callable, array $routeParams, Request $request): mixed
+    {
+        $reflection = is_array($callable)
+            ? new ReflectionMethod($callable[0], $callable[1])
+            : new ReflectionFunction(Closure::fromCallable($callable));
+
+        $resolvedParams = [];
+        $routeParamIndex = 0;
+
+        foreach ($reflection->getParameters() as $parameter) {
+            $type = $parameter->getType();
+
+            if (
+                $type instanceof ReflectionNamedType
+                && !$type->isBuiltin()
+                && $type->getName() === Request::class
+            ) {
+                $resolvedParams[] = $request;
+                continue;
+            }
+
+            if (array_key_exists($routeParamIndex, $routeParams)) {
+                $resolvedParams[] = $routeParams[$routeParamIndex];
+                $routeParamIndex++;
+                continue;
+            }
+
+            if ($parameter->isDefaultValueAvailable()) {
+                $resolvedParams[] = $parameter->getDefaultValue();
+                continue;
+            }
+
+            if ($parameter->allowsNull()) {
+                $resolvedParams[] = null;
+                continue;
+            }
+
+            throw new RuntimeException(sprintf(
+                'Unable to resolve parameter [$%s] in route action.',
+                $parameter->getName(),
+            ));
+        }
+
+        if (is_array($callable)) {
+            [$instance, $method] = $callable;
+            return $instance->{$method}(...$resolvedParams);
+        }
+
+        return $callable(...$resolvedParams);
     }
 
     /**
