@@ -159,10 +159,6 @@ const cards = ref<PageCardProps[]>([
             Vue Starter Template
         </ProseH1>
 
-         <ProseH1 class="sm:text-center text-5xl sm:text-8xl font-bold mb-0">
-            Vue Starter Template
-        </ProseH1>
-
         <ProseP class="sm:text-center sm:text-4xl">
             A production-ready starter template powered by Bitrix24 UI. Go from idea to app in minutes.
         </ProseP>

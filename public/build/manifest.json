@@ -1,13 +1,13 @@
 {
-  "_PageCard-BAASzbNI.js": {
-    "file": "assets/PageCard-BAASzbNI.js",
+  "_PageCard-CipNr9ze.js": {
+    "file": "assets/PageCard-CipNr9ze.js",
     "name": "PageCard",
     "imports": [
       "resources/js/main.ts"
     ]
   },
   "resources/js/main.ts": {
-    "file": "assets/main-JwT0Hzig.js",
+    "file": "assets/main-DIdRXtIb.js",
     "name": "main",
     "src": "resources/js/main.ts",
     "isEntry": true,
@@ -16,26 +16,26 @@
       "resources/js/pages/js-routing-demo.vue"
     ],
     "css": [
-      "assets/main-DxvhZ5mb.css"
+      "assets/main-DJAQLRZI.css"
     ]
   },
   "resources/js/pages/index.vue": {
-    "file": "assets/index-DBeJt7uH.js",
+    "file": "assets/index-BcHokgQu.js",
     "name": "index",
     "src": "resources/js/pages/index.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/main.ts",
-      "_PageCard-BAASzbNI.js"
+      "_PageCard-CipNr9ze.js"
     ]
   },
   "resources/js/pages/js-routing-demo.vue": {
-    "file": "assets/js-routing-demo-CFU7-VvP.js",
+    "file": "assets/js-routing-demo-CAlzufBX.js",
     "name": "js-routing-demo",
     "src": "resources/js/pages/js-routing-demo.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_PageCard-BAASzbNI.js",
+      "_PageCard-CipNr9ze.js",
       "resources/js/main.ts"
     ]
   }
