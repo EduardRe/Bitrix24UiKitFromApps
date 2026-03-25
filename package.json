@@ -10,13 +10,13 @@
     "typecheck": "vue-tsc -p ./tsconfig.app.json"
   },
   "dependencies": {
-    "@bitrix24/b24ui-nuxt": "^2.2.1",
-    "@vitejs/plugin-basic-ssl": "^2.1.0",
+    "@bitrix24/b24ui-nuxt": "^2.5.1",
+    "@vitejs/plugin-basic-ssl": "^2.3.0",
     "axios": "^1.13.6",
     "laravel-vite-plugin": "^2.0.1",
     "pinia": "^3.0.4",
     "pinia-plugin-persistedstate": "^4.7.1",
-    "vue": "^3.5.26",
+    "vue": "^3.5.31",
     "vue-router": "^4.6.4"
   },
   "devDependencies": {
