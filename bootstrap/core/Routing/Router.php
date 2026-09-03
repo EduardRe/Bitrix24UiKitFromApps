@@ -201,7 +201,13 @@ final class Router
             }
 
             if (is_array($result)) {
-                Flight::json($result, 200, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                Flight::json(
+                    $result,
+                    200,
+                    true,
+                    'utf-8',
+                    JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES,
+                );
                 return;
             }
 

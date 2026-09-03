@@ -3,7 +3,7 @@ import '../css/main.css'
 import {createApp} from 'vue'
 import {createRouter, createWebHashHistory, createWebHistory} from 'vue-router'
 import b24UiPlugin from '@bitrix24/b24ui-nuxt/vue-plugin'
-import axios from 'axios'
+import axios, {AxiosHeaders} from 'axios'
 
 import App from './App.vue'
 import type {FrontendAppProps} from './types/api'
@@ -48,7 +48,7 @@ if (csrfToken) {
 }
 
 axios.interceptors.request.use((config) => {
-    const headers = config.headers as any
+    const headers = config.headers
     const skipCsrf =
         headers?.get?.('X-Skip-Csrf') === '1' ||
         headers?.get?.('x-skip-csrf') === '1' ||
@@ -75,10 +75,8 @@ axios.interceptors.request.use((config) => {
         if (headers?.set) {
             headers.set('X-CSRF-Token', csrfToken)
         } else {
-            config.headers = {
-                ...(headers ?? {}),
-                'X-CSRF-Token': csrfToken
-            }
+            config.headers = new AxiosHeaders(headers)
+            config.headers.set('X-CSRF-Token', csrfToken)
         }
     }
 

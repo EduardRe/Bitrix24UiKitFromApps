@@ -3,8 +3,8 @@
   "description": "Example Bitrix app skeleton with Flight + Vue/Vite",
   "type": "project",
   "require": {
-    "php": ">=8.2",
-    "flightphp/core": "^3.14",
+    "php": ">=8.2 <8.3",
+    "flightphp/core": "^3.19",
     "symfony/http-foundation": "^7.4"
   },
   "autoload": {

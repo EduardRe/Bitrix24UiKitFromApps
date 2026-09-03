@@ -11,7 +11,9 @@ const now = new Date().toLocaleString()
     >
       <template #footer>
         <div class="flex flex-wrap items-center gap-3">
-          <B24Badge color="air-secondary-accent">Client Route</B24Badge>
+          <B24Badge color="air-secondary-accent">
+            Client Route
+          </B24Badge>
           <ProseCode>{{ now }}</ProseCode>
           <B24Button
             to="/"
