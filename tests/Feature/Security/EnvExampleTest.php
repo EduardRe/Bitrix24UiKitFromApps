@@ -21,6 +21,7 @@ final class EnvExampleTest extends TestCase
             'PROTOCOL',
             'APP_URL',
             'BASE_URL',
+            'APP_DEBUG',
             'VITE_ROUTER_MODE',
             'APP_AUTOLOAD_BITRIX_CORE',
             'APP_BX24_GUARD_ENABLED',

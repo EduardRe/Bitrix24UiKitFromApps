@@ -37,6 +37,8 @@ VITE_ROUTER_MODE=hash
 APP_USE_INDEX_PHP_FALLBACK=false
 # Автоподключение Bitrix core (только для коробки)
 APP_AUTOLOAD_BITRIX_CORE=false
+# Подробный вывод PHP-ошибок (только локально и на тестовом стенде и во время разработки)
+APP_DEBUG=false
 # Защита от прямого открытия /local/... (только через контекст Bitrix App)
 APP_BX24_GUARD_ENABLED=false
 # Режим: balanced (iframe ИЛИ marketplace referer) / strict (iframe И marketplace referer)
@@ -61,6 +63,7 @@ APP_BX24_GUARD_TTL=3600
 - `index.php` — единая точка входа
 - `bootstrap/` — инициализация приложения и роутера
 - `bootstrap/core/Support` — инфраструктурные сервисы (`Env`, `View`, `Vite`)
+- `bootstrap/core/Support/ErrorHandler.php` — обработка PHP-ошибок и исключений
 - `routes/web.php` — web routes
 - `routes/api.php` — api routes
 - `app/Http/Controllers` — контроллеры
@@ -104,6 +107,14 @@ composer lint
 composer format:check
 ```
 
+Проверка frontend-кода:
+
+```bash
+npm run lint
+npm run typecheck
+npm run build
+```
+
 Запуск всех тестов:
 
 ```bash
@@ -125,6 +136,15 @@ composer test:http-security
 ```
 
 Проверяются доступность API-контрактов, CSRF, Bitrix24 App Guard, маршрутизация и запрет доступа к `.env`, `.env.example`, `phpunit.xml`, Composer/npm/pnpm-файлам через HTTP.
+
+### Обработка ошибок
+
+Регистрация обработчика выполняется в `bootstrap/app.php` до запуска роутера. При `APP_DEBUG=true` приложение показывает класс исключения, файл, строку и trace:
+
+- web-запросы получают диагностическую HTML-страницу с HTTP-статусом `500`;
+- API-запросы получают JSON с сообщением и диагностическими полями.
+
+При `APP_DEBUG=false` клиент получает только общее сообщение об ошибке без внутренних деталей. Подробный режим не следует включать в production.
 
 ### CI
 

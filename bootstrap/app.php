@@ -6,6 +6,7 @@ use App\Http\Middleware\CsrfMiddleware;
 use Bootstrap\Core\Routing\Route;
 use Bootstrap\Core\Routing\Router;
 use Bootstrap\Core\Support\Env;
+use Bootstrap\Core\Support\ErrorHandler;
 
 $autoloadPath = __DIR__.'/../vendor/autoload.php';
 if (! is_file($autoloadPath)) {
@@ -18,6 +19,15 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
 }
 
 Env::load();
+
+$debug = filter_var(
+    getenv('APP_DEBUG') ?: 'false',
+    FILTER_VALIDATE_BOOLEAN,
+);
+
+ErrorHandler::register($debug);
+\Flight::set('flight.debug', $debug);
+\Flight::set('flight.log_errors', true);
 
 $autoloadBitrixCore = filter_var(
     getenv('APP_AUTOLOAD_BITRIX_CORE') ?: 'false',
