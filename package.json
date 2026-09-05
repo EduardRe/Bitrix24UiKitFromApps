@@ -10,6 +10,7 @@
     "typecheck": "vue-tsc -p ./tsconfig.app.json"
   },
   "dependencies": {
+    "@bitrix24/b24icons-vue": "2.0.8",
     "@bitrix24/b24ui-nuxt": "^2.12.0",
     "@vitejs/plugin-basic-ssl": "^2.3.0",
     "axios": "^1.20.0",
@@ -32,5 +33,5 @@
     "vue-eslint-parser": "^10.4.1",
     "vue-tsc": "^3.3.11"
   },
-  "packageManager": "pnpm@10.26.1"
+  "packageManager": "npm@11.19.0"
 }

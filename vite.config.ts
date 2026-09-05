@@ -38,11 +38,13 @@ export default defineConfig(({mode}): any => {
                 publicDirectory,
                 buildDirectory,
             }),
-            basicSsl({
-                name: env.HOST,
-                domains: [env.HOST],
-                certDir: 'cert',
-            }),
+            ...(mode === 'development'
+                ? [basicSsl({
+                    name: env.HOST || 'localhost',
+                    domains: [env.HOST || 'localhost'],
+                    certDir: 'cert',
+                })]
+                : []),
         ],
         server: {
             // важно для доступа извне ВМ

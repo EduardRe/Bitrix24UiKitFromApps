@@ -11,7 +11,7 @@
     "name": "usePrefix"
   },
   "resources/js/main.ts": {
-    "file": "assets/main-Dz07hmF3.js",
+    "file": "assets/main-CmGfU-En.js",
     "name": "main",
     "src": "resources/js/main.ts",
     "isEntry": true,
@@ -27,7 +27,7 @@
     ]
   },
   "resources/js/pages/index.vue": {
-    "file": "assets/pages--wPKNJSR.js",
+    "file": "assets/pages-xbSU498h.js",
     "name": "pages",
     "src": "resources/js/pages/index.vue",
     "isDynamicEntry": true,
@@ -38,7 +38,7 @@
     ]
   },
   "resources/js/pages/js-routing-demo.vue": {
-    "file": "assets/js-routing-demo-BnXypzmx.js",
+    "file": "assets/js-routing-demo--B9_ZHO3.js",
     "name": "js-routing-demo",
     "src": "resources/js/pages/js-routing-demo.vue",
     "isDynamicEntry": true,
