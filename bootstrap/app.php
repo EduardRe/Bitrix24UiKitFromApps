@@ -7,8 +7,8 @@ use Bootstrap\Core\Routing\Route;
 use Bootstrap\Core\Routing\Router;
 use Bootstrap\Core\Support\Env;
 
-$autoloadPath = __DIR__ . '/../vendor/autoload.php';
-if (!is_file($autoloadPath)) {
+$autoloadPath = __DIR__.'/../vendor/autoload.php';
+if (! is_file($autoloadPath)) {
     throw new RuntimeException('Composer autoload is missing. Run "composer install".');
 }
 require_once $autoloadPath;
@@ -26,20 +26,20 @@ $autoloadBitrixCore = filter_var(
 
 if ($autoloadBitrixCore) {
     $bitrixPrologPath = rtrim((string) ($_SERVER['DOCUMENT_ROOT'] ?? ''), '/\\')
-        . '/bitrix/modules/main/include/prolog_before.php';
+        .'/bitrix/modules/main/include/prolog_before.php';
 
-    if (!is_file($bitrixPrologPath)) {
+    if (! is_file($bitrixPrologPath)) {
         throw new RuntimeException(sprintf(
             'Bitrix core autoload is enabled, but file not found: %s',
             $bitrixPrologPath,
         ));
     }
 
-    if (!defined('NO_KEEP_STATISTIC')) {
+    if (! defined('NO_KEEP_STATISTIC')) {
         define('NO_KEEP_STATISTIC', true);
     }
 
-    if (!defined('NOT_CHECK_PERMISSIONS')) {
+    if (! defined('NOT_CHECK_PERMISSIONS')) {
         define('NOT_CHECK_PERMISSIONS', true);
     }
 
@@ -48,14 +48,14 @@ if ($autoloadBitrixCore) {
 
 CsrfMiddleware::token();
 
-$documentRoot = rtrim(str_replace('\\', '/', (string)($_SERVER['DOCUMENT_ROOT'] ?? '')), '/');
-$appRoot = str_replace('\\', '/', (string)realpath(__DIR__ . '/..'));
+$documentRoot = rtrim(str_replace('\\', '/', (string) ($_SERVER['DOCUMENT_ROOT'] ?? '')), '/');
+$appRoot = str_replace('\\', '/', (string) realpath(__DIR__.'/..'));
 
 $configuredBasePath = trim((string) getenv('BASE_URL'));
 $basePath = '/';
 
 if ($configuredBasePath !== '') {
-    $basePath = '/' . trim($configuredBasePath, '/') . '/';
+    $basePath = '/'.trim($configuredBasePath, '/').'/';
 } elseif ($documentRoot !== '' && str_starts_with($appRoot, $documentRoot)) {
     $relative = trim(substr($appRoot, strlen($documentRoot)), '/');
     $basePath = $relative === '' ? '/' : "/{$relative}/";
@@ -67,7 +67,7 @@ $useIndexPhpFallback = filter_var(
 );
 
 $router = new Router($basePath, $useIndexPhpFallback);
-$middlewareAliasesPath = __DIR__ . '/../config/middleware.php';
+$middlewareAliasesPath = __DIR__.'/../config/middleware.php';
 $middlewareAliases = is_file($middlewareAliasesPath)
     ? require $middlewareAliasesPath
     : [];
@@ -76,7 +76,7 @@ $router->setMiddlewareAliases(is_array($middlewareAliases) ? $middlewareAliases 
 
 Route::bind($router);
 
-require __DIR__ . '/../routes/api.php';
-require __DIR__ . '/../routes/web.php';
+require __DIR__.'/../routes/api.php';
+require __DIR__.'/../routes/web.php';
 
 return $router;

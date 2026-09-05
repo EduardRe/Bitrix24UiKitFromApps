@@ -9,7 +9,7 @@ use RuntimeException;
 final class ValidationException extends RuntimeException
 {
     /**
-     * @param array<string, array<int, string>> $errors
+     * @param  array<string, array<int, string>>  $errors
      */
     public function __construct(private readonly array $errors)
     {

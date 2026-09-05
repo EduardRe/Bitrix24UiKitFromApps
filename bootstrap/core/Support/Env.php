@@ -15,7 +15,7 @@ final class Env
         }
 
         $envPath = self::path();
-        if (!is_file($envPath)) {
+        if (! is_file($envPath)) {
             return false;
         }
 
@@ -26,7 +26,7 @@ final class Env
 
         foreach ($lines as $line) {
             $line = trim($line);
-            if ($line === '' || str_starts_with($line, '#') || !str_contains($line, '=')) {
+            if ($line === '' || str_starts_with($line, '#') || ! str_contains($line, '=')) {
                 continue;
             }
 
@@ -47,6 +47,7 @@ final class Env
         }
 
         self::$loaded = true;
+
         return true;
     }
 
@@ -54,6 +55,7 @@ final class Env
     {
         $result = preg_replace_callback('/\${([^}]+)}/', static function (array $match): string {
             $key = trim($match[1]);
+
             return (string) ($_ENV[$key] ?? getenv($key) ?? $match[0]);
         }, $value);
 
@@ -62,6 +64,6 @@ final class Env
 
     private static function path(): string
     {
-        return dirname(__DIR__, 3) . '/.env';
+        return dirname(__DIR__, 3).'/.env';
     }
 }

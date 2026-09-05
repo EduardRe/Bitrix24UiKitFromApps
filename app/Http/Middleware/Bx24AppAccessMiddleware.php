@@ -22,7 +22,7 @@ final class Bx24AppAccessMiddleware
      */
     public function handle(array $context, Closure $next): mixed
     {
-        if (!$this->isEnabled()) {
+        if (! $this->isEnabled()) {
             return $next($context);
         }
 
@@ -33,11 +33,12 @@ final class Bx24AppAccessMiddleware
 
         if ($this->isHandshakeRequest($request)) {
             $this->storeHandshakeContext($request);
+
             return $next($context);
         }
 
         $sessionContext = $_SESSION[self::SESSION_KEY] ?? null;
-        if (!is_array($sessionContext) || !$this->isSessionContextValid($sessionContext)) {
+        if (! is_array($sessionContext) || ! $this->isSessionContextValid($sessionContext)) {
             throw new HttpException(403, ['message' => 'Direct access denied']);
         }
 
@@ -46,7 +47,7 @@ final class Bx24AppAccessMiddleware
         $isMarketplaceRef = $this->hasMarketplaceReferer($request, (string) ($sessionContext['domain'] ?? ''));
 
         if ($mode === 'strict') {
-            if (!$isIframe || !$isMarketplaceRef) {
+            if (! $isIframe || ! $isMarketplaceRef) {
                 throw new HttpException(403, ['message' => 'Direct access denied']);
             }
 
@@ -54,7 +55,7 @@ final class Bx24AppAccessMiddleware
         }
 
         // balanced: достаточно одного признака iframe-контекста
-        if (!$isIframe && !$isMarketplaceRef) {
+        if (! $isIframe && ! $isMarketplaceRef) {
             throw new HttpException(403, ['message' => 'Direct access denied']);
         }
 
@@ -69,6 +70,7 @@ final class Bx24AppAccessMiddleware
     private function mode(): string
     {
         $mode = strtolower(trim((string) (getenv('APP_BX24_GUARD_MODE') ?: 'balanced')));
+
         return in_array($mode, ['balanced', 'strict'], true) ? $mode : 'balanced';
     }
 
@@ -105,7 +107,7 @@ final class Bx24AppAccessMiddleware
     }
 
     /**
-     * @param array<string, mixed> $sessionContext
+     * @param  array<string, mixed>  $sessionContext
      */
     private function isSessionContextValid(array $sessionContext): bool
     {
@@ -122,6 +124,7 @@ final class Bx24AppAccessMiddleware
     private function isIframeRequest(Request $request): bool
     {
         $dest = strtolower(trim((string) $request->headers->get('Sec-Fetch-Dest', '')));
+
         return $dest === 'iframe';
     }
 
@@ -133,7 +136,7 @@ final class Bx24AppAccessMiddleware
         }
 
         $refererPath = (string) (parse_url($referer, PHP_URL_PATH) ?: '');
-        if (!str_contains($refererPath, '/marketplace/app/')) {
+        if (! str_contains($refererPath, '/marketplace/app/')) {
             return false;
         }
 
@@ -142,15 +145,17 @@ final class Bx24AppAccessMiddleware
         }
 
         $refererHost = (string) (parse_url($referer, PHP_URL_HOST) ?: '');
+
         return strtolower($refererHost) === strtolower($expectedDomain);
     }
 
     /**
-     * @param array<string, mixed> $context
+     * @param  array<string, mixed>  $context
      */
     private function resolveRequest(array $context): ?Request
     {
         $request = $context['request'] ?? null;
+
         return $request instanceof Request ? $request : null;
     }
 }

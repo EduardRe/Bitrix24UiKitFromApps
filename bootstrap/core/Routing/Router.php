@@ -17,11 +17,17 @@ use Symfony\Component\HttpFoundation\Request;
 final class Router
 {
     private array $prefixStack = [''];
+
     private array $middlewareStack = [[]];
+
     private array $routeMiddlewares = [];
+
     private array $middlewareAliases = [];
+
     private array $namedRoutes = [];
+
     private $renderSpa;
+
     private string $basePrefix;
 
     public function __construct(
@@ -29,7 +35,7 @@ final class Router
         private readonly bool $useIndexPhpFallback = false,
     ) {
         $normalizedBase = trim($this->basePath, '/');
-        $this->basePrefix = $normalizedBase === '' ? '' : '/' . $normalizedBase;
+        $this->basePrefix = $normalizedBase === '' ? '' : '/'.$normalizedBase;
     }
 
     public function get(string $uri, callable|array|string $action): RouteDefinition
@@ -62,7 +68,7 @@ final class Router
         $definitions = [];
 
         foreach ($methods as $method) {
-            if (!is_string($method) || trim($method) === '') {
+            if (! is_string($method) || trim($method) === '') {
                 throw new RuntimeException('Route method in match() must be a non-empty string.');
             }
 
@@ -125,7 +131,7 @@ final class Router
 
     public function url(string $name): string
     {
-        if (!isset($this->namedRoutes[$name])) {
+        if (! isset($this->namedRoutes[$name])) {
             throw new RuntimeException("Route [{$name}] is not defined.");
         }
 
@@ -141,6 +147,19 @@ final class Router
 
     public function run(): void
     {
+        Flight::map('methodNotFound', function (): void {
+            if (str_starts_with($this->requestPath(), '/api/')) {
+                Flight::json([
+                    'success' => false,
+                    'error' => 'Method not allowed',
+                ], 405);
+
+                return;
+            }
+
+            Flight::halt(405, 'Method Not Allowed');
+        });
+
         Flight::map('notFound', function (): void {
             $requestPath = $this->requestPath();
 
@@ -149,12 +168,14 @@ final class Router
                     'success' => false,
                     'error' => 'Not found',
                 ], 404);
+
                 return;
             }
 
-            if (!is_callable($this->renderSpa)) {
+            if (! is_callable($this->renderSpa)) {
                 http_response_code(404);
                 echo 'Not Found';
+
                 return;
             }
 
@@ -186,17 +207,20 @@ final class Router
                 );
             } catch (HttpException $e) {
                 $this->respondJson($e->payload(), $e->status());
+
                 return;
             } catch (HttpJsonException) {
                 $this->respondJson([
                     'message' => 'Invalid JSON payload',
                 ], 400);
+
                 return;
             } catch (ValidationException $e) {
                 $this->respondJson([
                     'message' => 'Validation failed',
                     'errors' => $e->errors(),
                 ], 422);
+
                 return;
             }
 
@@ -208,6 +232,7 @@ final class Router
                     'utf-8',
                     JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES,
                 );
+
                 return;
             }
 
@@ -232,17 +257,19 @@ final class Router
         if (is_array($action) && count($action) === 2) {
             [$class, $method] = $action;
 
-            if (!is_string($class) || !is_string($method)) {
+            if (! is_string($class) || ! is_string($method)) {
                 throw new RuntimeException('Controller action is invalid.');
             }
 
-            $instance = new $class();
+            $instance = new $class;
+
             return $this->invokeCallable([$instance, $method], $params, $request);
         }
 
         if (is_string($action) && str_contains($action, '@')) {
             [$class, $method] = explode('@', $action, 2);
-            $instance = new $class();
+            $instance = new $class;
+
             return $this->invokeCallable([$instance, $method], $params, $request);
         }
 
@@ -270,8 +297,8 @@ final class Router
                 return function (array $ctx) use ($next, $middlewareAlias): mixed {
                     $class = $this->resolveMiddlewareClass($middlewareAlias);
 
-                    $middleware = new $class();
-                    if (!method_exists($middleware, 'handle')) {
+                    $middleware = new $class;
+                    if (! method_exists($middleware, 'handle')) {
                         throw new RuntimeException("Middleware [{$middlewareAlias}] has no handle method.");
                     }
 
@@ -289,7 +316,7 @@ final class Router
         $class = $this->middlewareAliases[$middlewareAlias] ?? $middlewareAlias;
         $class = ltrim($class, '\\');
 
-        if (!class_exists($class)) {
+        if (! class_exists($class)) {
             throw new RuntimeException("Middleware [{$middlewareAlias}] is not defined.");
         }
 
@@ -300,12 +327,12 @@ final class Router
     {
         $segments = array_values(array_filter(explode('/', $uri), static fn (string $part): bool => $part !== ''));
 
-        return '/' . implode('/', $segments);
+        return '/'.implode('/', $segments);
     }
 
     private function routeKey(string $method, string $uri): string
     {
-        return strtoupper($method) . ' ' . $this->normalizeUri($uri);
+        return strtoupper($method).' '.$this->normalizeUri($uri);
     }
 
     private function normalizeMiddleware(string|array $middleware): array
@@ -322,7 +349,7 @@ final class Router
 
     private function requestPath(): string
     {
-        $path = (string)(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/');
+        $path = (string) (parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/');
         $base = $this->basePrefix;
 
         if ($base !== '' && str_starts_with($path, $base)) {
@@ -335,8 +362,8 @@ final class Router
             $path = $path === '' ? '/' : $path;
         }
 
-        if (!str_starts_with($path, '/')) {
-            $path = '/' . $path;
+        if (! str_starts_with($path, '/')) {
+            $path = '/'.$path;
         }
 
         return $path;
@@ -367,26 +394,30 @@ final class Router
 
             if (
                 $type instanceof ReflectionNamedType
-                && !$type->isBuiltin()
+                && ! $type->isBuiltin()
                 && $type->getName() === Request::class
             ) {
                 $resolvedParams[] = $request;
+
                 continue;
             }
 
             if (array_key_exists($routeParamIndex, $routeParams)) {
                 $resolvedParams[] = $routeParams[$routeParamIndex];
                 $routeParamIndex++;
+
                 continue;
             }
 
             if ($parameter->isDefaultValueAvailable()) {
                 $resolvedParams[] = $parameter->getDefaultValue();
+
                 continue;
             }
 
             if ($parameter->allowsNull()) {
                 $resolvedParams[] = null;
+
                 continue;
             }
 
@@ -398,6 +429,7 @@ final class Router
 
         if (is_array($callable)) {
             [$instance, $method] = $callable;
+
             return $instance->{$method}(...$resolvedParams);
         }
 
@@ -414,7 +446,7 @@ final class Router
         $routeUris = [
             $this->normalizeUri($uri),
             $this->publicRouteUri($uri, false),
-            $this->normalizeUri('/index.php' . $uri),
+            $this->normalizeUri('/index.php'.$uri),
         ];
 
         if ($this->useIndexPhpFallback) {

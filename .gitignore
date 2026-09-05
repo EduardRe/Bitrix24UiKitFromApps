@@ -13,6 +13,7 @@ cert
 hot
 .pnpm-store
 vendor
+storage/phpunit-cache/
 dist-ssr
 *.local
 .env

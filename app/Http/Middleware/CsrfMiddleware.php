@@ -22,7 +22,7 @@ final class CsrfMiddleware
      */
     public function handle(array $context, Closure $next): mixed
     {
-        $config = require __DIR__ . '/../../../config/csrf.php';
+        $config = require __DIR__.'/../../../config/csrf.php';
 
         $this->ensureToken();
 
@@ -44,7 +44,7 @@ final class CsrfMiddleware
         $provided = (string) $provided;
         $sessionToken = (string) ($_SESSION[self::TOKEN_KEY] ?? '');
 
-        if ($provided === '' || $sessionToken === '' || !hash_equals($sessionToken, $provided)) {
+        if ($provided === '' || $sessionToken === '' || ! hash_equals($sessionToken, $provided)) {
             throw new HttpException(419, [
                 'message' => 'CSRF token mismatch',
             ]);
@@ -59,7 +59,7 @@ final class CsrfMiddleware
             session_start();
         }
 
-        if (!isset($_SESSION[self::TOKEN_KEY]) || !is_string($_SESSION[self::TOKEN_KEY])) {
+        if (! isset($_SESSION[self::TOKEN_KEY]) || ! is_string($_SESSION[self::TOKEN_KEY])) {
             $_SESSION[self::TOKEN_KEY] = bin2hex(random_bytes(32));
         }
 
@@ -72,15 +72,15 @@ final class CsrfMiddleware
     }
 
     /**
-     * @param array<int, string> $patterns
+     * @param  array<int, string>  $patterns
      */
     private function isExcepted(string $uri, array $patterns): bool
     {
-        $path = '/' . ltrim($uri, '/');
+        $path = '/'.ltrim($uri, '/');
 
         foreach ($patterns as $pattern) {
-            $pattern = '/' . ltrim(trim($pattern), '/');
-            $regex = '#^' . str_replace('\*', '.*', preg_quote($pattern, '#')) . '$#';
+            $pattern = '/'.ltrim(trim($pattern), '/');
+            $regex = '#^'.str_replace('\*', '.*', preg_quote($pattern, '#')).'$#';
             if (preg_match($regex, $path) === 1) {
                 return true;
             }
@@ -90,11 +90,12 @@ final class CsrfMiddleware
     }
 
     /**
-     * @param array<string, mixed> $context
+     * @param  array<string, mixed>  $context
      */
     private function resolveRequest(array $context): ?Request
     {
         $request = $context['request'] ?? null;
+
         return $request instanceof Request ? $request : null;
     }
 }

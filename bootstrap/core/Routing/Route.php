@@ -67,7 +67,7 @@ final class Route
 
     private static function router(): Router
     {
-        if (!self::$router) {
+        if (! self::$router) {
             throw new RuntimeException('Route facade is not bound to router.');
         }
 

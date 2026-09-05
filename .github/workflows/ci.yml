@@ -3,16 +3,41 @@ name: ci
 on: push
 
 jobs:
-  ci:
+  backend:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Install PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: dom, xmlwriter, curl, mbstring
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Validate Composer configuration
+        run: composer validate --no-check-publish --no-interaction
+
+      - name: Check PHP formatting
+        run: composer format:check
+
+      - name: Check PHP syntax
+        run: find app bootstrap config routes -type f -name '*.php' -print0 | xargs -0 -n1 php -l
+
+      - name: Backend tests
+        run: composer test:ci
+
+  frontend:
     runs-on: ${{ matrix.os }}
 
     strategy:
       matrix:
         os: [ubuntu-latest]
         node: [22]
-
-    env:
-      SOME_ENV: some_value
 
     steps:
       - name: Checkout
@@ -26,6 +51,9 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Audit npm dependencies
+        run: npm audit --audit-level=high
 
       - name: Lint
         run: npm run lint

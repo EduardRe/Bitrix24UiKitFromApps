@@ -9,7 +9,7 @@ use Bootstrap\Core\Validation\Validator;
 final class PingRequest
 {
     /**
-     * @param array<string, mixed> $input
+     * @param  array<string, mixed>  $input
      * @return array{limit:mixed,status:mixed}
      */
     public static function validate(array $input): array

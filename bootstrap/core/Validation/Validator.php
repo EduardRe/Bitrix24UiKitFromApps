@@ -7,8 +7,8 @@ namespace Bootstrap\Core\Validation;
 final class Validator
 {
     /**
-     * @param array<string, mixed> $data
-     * @param array<string, string> $rules
+     * @param  array<string, mixed>  $data
+     * @param  array<string, string>  $rules
      * @return array<string, mixed>
      */
     public static function validate(array $data, array $rules): array
@@ -24,6 +24,7 @@ final class Validator
 
                 if ($name === 'required' && ($value === null || $value === '')) {
                     $errors[$field][] = "The {$field} field is required.";
+
                     continue;
                 }
 
@@ -33,23 +34,26 @@ final class Validator
 
                 if ($name === 'integer' && filter_var($value, FILTER_VALIDATE_INT) === false) {
                     $errors[$field][] = "The {$field} must be an integer.";
+
                     continue;
                 }
 
                 if ($name === 'min' && is_numeric($value) && (float) $value < (float) $argument) {
                     $errors[$field][] = "The {$field} must be at least {$argument}.";
+
                     continue;
                 }
 
                 if ($name === 'max' && is_numeric($value) && (float) $value > (float) $argument) {
                     $errors[$field][] = "The {$field} may not be greater than {$argument}.";
+
                     continue;
                 }
 
                 if ($name === 'in') {
                     $allowed = array_map('trim', explode(',', (string) $argument));
-                    if (!in_array((string) $value, $allowed, true)) {
-                        $errors[$field][] = "The {$field} must be one of: " . implode(', ', $allowed) . '.';
+                    if (! in_array((string) $value, $allowed, true)) {
+                        $errors[$field][] = "The {$field} must be one of: ".implode(', ', $allowed).'.';
                     }
                 }
             }
@@ -68,6 +72,7 @@ final class Validator
     private static function parseRule(string $rule): array
     {
         $parts = explode(':', $rule, 2);
+
         return [trim($parts[0]), $parts[1] ?? ''];
     }
 }

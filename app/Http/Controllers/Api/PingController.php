@@ -20,7 +20,7 @@ final class PingController
     }
 
     /**
-     * @param array<string, mixed> $payload
+     * @param  array<string, mixed>  $payload
      * @return array<int, array<string, int|string>>
      */
     private function makeItems(array $payload): array

@@ -7,15 +7,18 @@ namespace Bootstrap\Core\Support;
 final class Vite
 {
     private const MANIFEST_FILE_NAME = 'manifest.json';
+
     private const HOT_FILE = 'hot';
+
     private const PROPS_KEY = 'vite_vue_js_props';
 
     private static array $props = [];
 
     public static function asset(array $assets, array $props = []): void
     {
-        if (!Env::load()) {
+        if (! Env::load()) {
             self::showError('File .env not found');
+
             return;
         }
 
@@ -45,11 +48,13 @@ final class Vite
                 $asset = ltrim((string) $asset, '/');
                 self::tagScript("{$hotUrl}/{$asset}");
             }
+
             return;
         }
 
-        if (!self::manifestExists()) {
+        if (! self::manifestExists()) {
             self::showError('Manifest file not found! Please run<br>"npm install"<br>"npm run build"');
+
             return;
         }
 
@@ -60,14 +65,15 @@ final class Vite
     {
         $manifestRaw = file_get_contents(self::manifestPath());
         $manifest = is_string($manifestRaw) ? json_decode($manifestRaw, true) : null;
-        if (!is_array($manifest)) {
+        if (! is_array($manifest)) {
             self::showError('Vite manifest is invalid.');
+
             return;
         }
 
         foreach ($assets as $asset) {
             $chunk = self::manifestChunk($manifest, (string) $asset);
-            if (!isset($chunk['file']) || !is_string($chunk['file'])) {
+            if (! isset($chunk['file']) || ! is_string($chunk['file'])) {
                 continue;
             }
 
@@ -94,8 +100,9 @@ final class Vite
 
     private static function manifestChunk(array $manifest, string $asset): array
     {
-        if (!array_key_exists($asset, $manifest) || !is_array($manifest[$asset])) {
+        if (! array_key_exists($asset, $manifest) || ! is_array($manifest[$asset])) {
             self::showError("Unable to locate file in Vite manifest: {$asset}.");
+
             return [];
         }
 
@@ -112,23 +119,23 @@ final class Vite
 
         $base = '';
         if ($docRoot !== '' && str_starts_with($appRoot, $docRoot)) {
-            $base = '/' . trim(substr($appRoot, strlen($docRoot)), '/');
+            $base = '/'.trim(substr($appRoot, strlen($docRoot)), '/');
             if ($base === '/') {
                 $base = '';
             }
         }
 
-        return $base . '/' . $publicDir . '/' . $buildDir . '/' . ltrim($asset, '/');
+        return $base.'/'.$publicDir.'/'.$buildDir.'/'.ltrim($asset, '/');
     }
 
     private static function isRunningHot(): bool
     {
-        return is_file(self::publicPath() . '/' . self::HOT_FILE);
+        return is_file(self::publicPath().'/'.self::HOT_FILE);
     }
 
     private static function getHotUrl(): string
     {
-        $hotPath = self::publicPath() . '/' . self::HOT_FILE;
+        $hotPath = self::publicPath().'/'.self::HOT_FILE;
         $hotUrl = is_file($hotPath) ? trim((string) file_get_contents($hotPath)) : '';
 
         if ($hotUrl !== '') {
@@ -151,13 +158,14 @@ final class Vite
         $publicDir = trim((string) getenv('PUBLIC_DIRECTORY'), '/');
         $buildDir = trim((string) getenv('BUILD_DIRECTORY'), '/');
 
-        return self::rootPath() . '/' . $publicDir . '/' . $buildDir . '/' . self::MANIFEST_FILE_NAME;
+        return self::rootPath().'/'.$publicDir.'/'.$buildDir.'/'.self::MANIFEST_FILE_NAME;
     }
 
     private static function publicPath(): string
     {
         $publicDir = trim((string) getenv('PUBLIC_DIRECTORY'), '/');
-        return self::rootPath() . '/' . $publicDir;
+
+        return self::rootPath().'/'.$publicDir;
     }
 
     private static function rootPath(): string
