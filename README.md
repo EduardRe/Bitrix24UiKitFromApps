@@ -6,9 +6,9 @@
 В этой же директории выполняем:
 
 ```bash
-pnpm install
-# или
 npm install
+# или
+pnpm install
 
 composer install
 ```
@@ -71,9 +71,9 @@ APP_BX24_GUARD_TTL=3600
 ### Запуск в dev режиме
 
 ```bash
-pnpm dev
-# или
 npm run dev
+# или
+pnpm dev
 ```
 
 Также возможно сервер будет блочить порт `5173` (или тот, который вы будете использовать) открыть его можно в Битрикс ВМ следующей командой
@@ -85,10 +85,59 @@ firewall-cmd --reload
 ### Запуск сборки проекта (build)
 
 ```bash
-pnpm build
-# или
 npm run build
+# или
+pnpm build
 ```
+
+### Проверка кода и тесты
+
+PHP-код проверяется Laravel Pint:
+
+```bash
+# Автоматически исправить форматирование
+composer format
+
+# Только проверить форматирование
+composer lint
+# или
+composer format:check
+```
+
+Запуск всех тестов:
+
+```bash
+composer test
+```
+
+Полный локальный прогон включает Unit/Feature-тесты и реальные HTTP-проверки защищенных файлов. Для HTTP-тестов URL автоматически собирается из `APP_URL` и `BASE_URL` в `.env`.
+
+Изолированный прогон для CI, не зависящий от запущенного веб-сервера:
+
+```bash
+composer test:ci
+```
+
+Отдельный запуск HTTP-проверок:
+
+```bash
+composer test:http-security
+```
+
+Проверяются доступность API-контрактов, CSRF, Bitrix24 App Guard, маршрутизация и запрет доступа к `.env`, `.env.example`, `phpunit.xml`, Composer/npm/pnpm-файлам через HTTP.
+
+### CI
+
+CI разделен на две независимые job:
+
+- `backend` — PHP 8.2, Composer, Pint, PHP syntax check и `composer test:ci`;
+- `frontend` — Node.js 22, `npm ci`, `npm audit`, lint, build и typecheck.
+
+Основным менеджером frontend-зависимостей является npm (`package-lock.json`). `pnpm-lock.yaml` сохранен как альтернативный вариант установки.
+
+### Безопасность служебных файлов
+
+Корневой `.htaccess` запрещает прямую выдачу конфигурационных, lock-файлов и других служебных файлов. Статическое правило проверяется PHPUnit, а реальный HTTP-ответ проверяется отдельным integration-тестом с ожидаемым статусом `403`.
 
 ### Точки входа (как пример)
 
