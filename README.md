@@ -62,7 +62,7 @@ APP_BX24_GUARD_TTL=3600
 
 - `index.php` — единая точка входа
 - `bootstrap/` — инициализация приложения и роутера
-- `bootstrap/core/Support` — инфраструктурные сервисы (`Env`, `View`, `Vite`)
+- `bootstrap/core/Support` — инфраструктурные сервисы (`Env`, `View`, `Vite`, `IframeContext`)
 - `bootstrap/core/Support/ErrorHandler.php` — обработка PHP-ошибок и исключений
 - `routes/web.php` — web routes
 - `routes/api.php` — api routes
@@ -111,6 +111,7 @@ composer format:check
 
 ```bash
 npm run lint
+npm test
 npm run typecheck
 npm run build
 ```
@@ -145,6 +146,38 @@ composer test:http-security
 - API-запросы получают JSON с сообщением и диагностическими полями.
 
 При `APP_DEBUG=false` клиент получает только общее сообщение об ошибке без внутренних деталей. Подробный режим не следует включать в production.
+
+### Параметры iframe
+
+На PHP URL родительской страницы доступен через Symfony `Request`, который helper получает самостоятельно. Получить параметры можно через `IframeContext`:
+
+```php
+use Bootstrap\Core\Support\IframeContext;
+
+$id = IframeContext::getReferrerParameters('id');
+$parameters = IframeContext::getReferrerParameters(['id', 'test']);
+```
+
+Frontend-helper `getIframeParameters` работает аналогично и читает URL из `document.referrer`.
+
+Пример использования во frontend:
+
+```ts
+import {getIframeParameters} from '@/core/iframeContext'
+
+const applicationId = getIframeParameters('id')
+const parameters = getIframeParameters(['id', 'test', 'mode'])
+```
+
+Для URL `https://portal.example.test/marketplace/app/3/?id=15&test=Y` результатом будут `'15'` и объект:
+
+```ts
+{
+    id: '15',
+    test: 'Y',
+    mode: null
+}
+```
 
 ### CI
 

@@ -9,6 +9,7 @@ import basicSsl from '@vitejs/plugin-basic-ssl'
 // https://vitejs.dev/config/
 export default defineConfig(({mode}): any => {
     let env = loadEnv(mode, process.cwd(), '');
+    const isVitest = Boolean(process.env.VITEST);
     const publicDirectory = env.PUBLIC_DIRECTORY || 'public';
     const buildDirectory = env.BUILD_DIRECTORY || 'build';
     const appBaseUrl = env.BASE_URL || '/';
@@ -32,12 +33,14 @@ export default defineConfig(({mode}): any => {
         plugins: [
             vue(),
             bitrix24UIPluginVite({}),
-            laravel({
-                input: ['resources/js/main.ts'],
-                refresh: true,
-                publicDirectory,
-                buildDirectory,
-            }),
+            ...(!isVitest
+                ? [laravel({
+                    input: ['resources/js/main.ts'],
+                    refresh: true,
+                    publicDirectory,
+                    buildDirectory,
+                })]
+                : []),
             ...(mode === 'development'
                 ? [basicSsl({
                     name: env.HOST || 'localhost',
@@ -62,7 +65,7 @@ export default defineConfig(({mode}): any => {
         },
         resolve: {
             alias: {
-                '@': path.resolve(__dirname, './resources/js'),
+                '@': path.resolve(import.meta.dirname, './resources/js'),
             },
         },
     }
