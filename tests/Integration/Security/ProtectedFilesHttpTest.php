@@ -37,6 +37,7 @@ final class ProtectedFilesHttpTest extends TestCase
             'npm manifest' => ['package.json'],
             'npm lock' => ['package-lock.json'],
             'pnpm lock' => ['pnpm-lock.yaml'],
+            'artisan entrypoint' => ['artisan'],
         ];
     }
 }

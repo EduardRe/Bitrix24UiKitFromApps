@@ -46,6 +46,11 @@ final class HtaccessSecurityTest extends TestCase
         self::assertStringContainsString('pnpm-lock\\.yaml', $this->htaccess);
     }
 
+    public function test_artisan_is_forbidden(): void
+    {
+        self::assertStringContainsString('(^|/)(artisan|composer', $this->htaccess);
+    }
+
     #[DataProvider('environmentFileProvider')]
     public function test_environment_file_is_covered_by_hidden_file_rule(string $file): void
     {

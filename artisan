@@ -1,0 +1,15 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+$appRoot = __DIR__;
+
+require $appRoot.'/bootstrap/console.php';
+
+$application = new Bootstrap\Core\Console\ConsoleApplication(
+    $appRoot.'/app/Console/Commands',
+    'App\\Console\\Commands',
+);
+
+exit($application->run($argv));

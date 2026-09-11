@@ -492,6 +492,17 @@ CSRF-токен передается во фронт через `View::render(..
 - для web routes отсутствующие маршруты возвращают обычный HTTP 404
 - если нужен SPA fallback, его можно зарегистрировать отдельно через `Route::fallback(...)`
 
+### Консольные команды
+
+Команды размещаются в `app/Console/Commands` и автоматически обнаруживаются по суффиксу `Command.php`.
+
+```bash
+php artisan list
+php artisan app:test
+```
+
+Новая команда должна реализовать `Bootstrap\Core\Console\CommandInterface` и вернуть целочисленный код завершения из метода `run()`.
+
 
 ### Ссылки
 
