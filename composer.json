@@ -3,6 +3,11 @@
   "description": "Example Bitrix app skeleton with Flight + Vue/Vite",
   "type": "project",
   "license": "MIT",
+  "config": {
+    "platform": {
+      "php": "8.2.0"
+    }
+  },
   "require": {
     "php": ">=8.2 <8.3",
     "flightphp/core": "^3.19",
@@ -13,12 +18,15 @@
     "laravel/pint": "^1.24.0"
   },
   "scripts": {
-    "test": "pint --test && phpunit --testdox --display-all-issues",
-    "test:ci": "phpunit --testsuite \"Application\" --testdox --display-all-issues",
-    "test:http-security": "phpunit --testsuite \"HTTP security\" --testdox --display-all-issues",
-    "format": "pint",
-    "format:check": "pint --test",
-    "lint": "pint --test"
+    "test": [
+      "@format:check",
+      "@php vendor/bin/phpunit --testdox --display-all-issues"
+    ],
+    "test:ci": "@php vendor/bin/phpunit --testsuite \"Application\" --testdox --display-all-issues",
+    "test:http-security": "@php vendor/bin/phpunit --testsuite \"HTTP security\" --testdox --display-all-issues",
+    "format": "@php -d memory_limit=512M vendor/bin/pint",
+    "format:check": "@php -d memory_limit=512M vendor/bin/pint --test",
+    "lint": "@php -d memory_limit=512M vendor/bin/pint --test"
   },
   "autoload": {
     "psr-4": {

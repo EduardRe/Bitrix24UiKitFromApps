@@ -26,8 +26,8 @@ $debug = filter_var(
 );
 
 ErrorHandler::register($debug);
-\Flight::set('flight.debug', $debug);
-\Flight::set('flight.log_errors', true);
+Flight::set('flight.debug', $debug);
+Flight::set('flight.log_errors', true);
 
 $autoloadBitrixCore = filter_var(
     getenv('APP_AUTOLOAD_BITRIX_CORE') ?: 'false',

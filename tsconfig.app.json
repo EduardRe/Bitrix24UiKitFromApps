@@ -21,7 +21,6 @@
     "noFallthroughCasesInSwitch": true,
 
     /* Paths */
-    "baseUrl": ".",
     "paths": {
       "#build/b24ui": ["./node_modules/.b24ui-nuxt/b24ui"],
       "@/*": ["./resources/js/*"]

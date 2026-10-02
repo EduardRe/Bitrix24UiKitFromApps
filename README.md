@@ -2,6 +2,10 @@
 
 ### Установка
 
+Требования: PHP 8.2, Composer 2 и Node.js 22.13+ (ветка 22 LTS).
+Composer разрешает зависимости для PHP 8.2.0 через `config.platform.php`.
+TypeScript используется в ветке 6.0, совместимой с `typescript-eslint`.
+
 Клонируем репозиторий в директорию (к примеру) `/local/appsBx24/exampleApp`.
 В этой же директории выполняем:
 
