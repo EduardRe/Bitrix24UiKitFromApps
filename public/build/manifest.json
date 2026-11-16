@@ -1,51 +1,118 @@
 {
-  "_PageCard-B8m9WGO7.js": {
-    "file": "assets/PageCard-B8m9WGO7.js",
+  "_Button-DL2dMVXI.js": {
+    "file": "assets/Button-DL2dMVXI.js",
+    "name": "Button"
+  },
+  "_PageCard-5v210Xx0.js": {
+    "file": "assets/PageCard-5v210Xx0.js",
     "name": "PageCard",
     "imports": [
-      "_usePrefix-B_IQb1IY.js"
+      "_Button-DL2dMVXI.js",
+      "resources/js/main.ts"
     ]
   },
-  "_usePrefix-B_IQb1IY.js": {
-    "file": "assets/usePrefix-B_IQb1IY.js",
-    "name": "usePrefix"
+  "_VisuallyHidden-DHPtMfnC.js": {
+    "file": "assets/VisuallyHidden-DHPtMfnC.js",
+    "name": "VisuallyHidden",
+    "imports": [
+      "_Button-DL2dMVXI.js"
+    ]
+  },
+  "_overlay-MYR_qlES.js": {
+    "file": "assets/overlay-MYR_qlES.js",
+    "name": "overlay",
+    "imports": [
+      "_Button-DL2dMVXI.js",
+      "_runtime-dom.esm-bundler-B9bHKufm.js",
+      "_VisuallyHidden-DHPtMfnC.js"
+    ]
+  },
+  "_runtime-dom.esm-bundler-B9bHKufm.js": {
+    "file": "assets/runtime-dom.esm-bundler-B9bHKufm.js",
+    "name": "runtime-dom.esm-bundler",
+    "imports": [
+      "_Button-DL2dMVXI.js"
+    ]
+  },
+  "node_modules/@bitrix24/b24ui-nuxt/dist/runtime/components/Drawer.vue": {
+    "file": "assets/Drawer-CD7fxvmg.js",
+    "name": "Drawer",
+    "src": "node_modules/@bitrix24/b24ui-nuxt/dist/runtime/components/Drawer.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_Button-DL2dMVXI.js",
+      "_VisuallyHidden-DHPtMfnC.js",
+      "_runtime-dom.esm-bundler-B9bHKufm.js",
+      "_overlay-MYR_qlES.js",
+      "resources/js/main.ts"
+    ]
+  },
+  "node_modules/@bitrix24/b24ui-nuxt/dist/runtime/components/Modal.vue": {
+    "file": "assets/Modal-BBdNMsvO.js",
+    "name": "Modal",
+    "src": "node_modules/@bitrix24/b24ui-nuxt/dist/runtime/components/Modal.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_Button-DL2dMVXI.js",
+      "_overlay-MYR_qlES.js",
+      "_VisuallyHidden-DHPtMfnC.js"
+    ]
+  },
+  "node_modules/@bitrix24/b24ui-nuxt/dist/runtime/components/Toast.vue": {
+    "file": "assets/Toast-D23Q4hQy.js",
+    "name": "Toast",
+    "src": "node_modules/@bitrix24/b24ui-nuxt/dist/runtime/components/Toast.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_Button-DL2dMVXI.js",
+      "_runtime-dom.esm-bundler-B9bHKufm.js",
+      "_VisuallyHidden-DHPtMfnC.js",
+      "resources/js/main.ts"
+    ]
   },
   "resources/js/main.ts": {
-    "file": "assets/main-CUHLprz6.js",
+    "file": "assets/main-CtCCxb9r.js",
     "name": "main",
     "src": "resources/js/main.ts",
     "isEntry": true,
     "imports": [
-      "_usePrefix-B_IQb1IY.js"
+      "_runtime-dom.esm-bundler-B9bHKufm.js",
+      "_Button-DL2dMVXI.js",
+      "_VisuallyHidden-DHPtMfnC.js",
+      "_overlay-MYR_qlES.js"
     ],
     "dynamicImports": [
+      "node_modules/@bitrix24/b24ui-nuxt/dist/runtime/components/Toast.vue",
+      "node_modules/@bitrix24/b24ui-nuxt/dist/runtime/components/Modal.vue",
+      "resources/js/main.ts",
+      "node_modules/@bitrix24/b24ui-nuxt/dist/runtime/components/Drawer.vue",
       "resources/js/pages/index.vue",
       "resources/js/pages/js-routing-demo.vue"
     ],
     "css": [
-      "assets/main-BdVXNA4n.css"
+      "assets/main-D-4GLl3q.css"
     ]
   },
   "resources/js/pages/index.vue": {
-    "file": "assets/pages-BS3zdgJI.js",
+    "file": "assets/pages-DnzRPts7.js",
     "name": "pages",
     "src": "resources/js/pages/index.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_usePrefix-B_IQb1IY.js",
+      "_Button-DL2dMVXI.js",
       "resources/js/main.ts",
-      "_PageCard-B8m9WGO7.js"
+      "_PageCard-5v210Xx0.js"
     ]
   },
   "resources/js/pages/js-routing-demo.vue": {
-    "file": "assets/js-routing-demo-CrFROKFc.js",
+    "file": "assets/js-routing-demo-D-gcui-c.js",
     "name": "js-routing-demo",
     "src": "resources/js/pages/js-routing-demo.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_usePrefix-B_IQb1IY.js",
-      "resources/js/main.ts",
-      "_PageCard-B8m9WGO7.js"
+      "_PageCard-5v210Xx0.js",
+      "_Button-DL2dMVXI.js",
+      "resources/js/main.ts"
     ]
   }
 }

@@ -7,6 +7,7 @@ namespace Bootstrap\Core\Routing;
 use Bootstrap\Core\Validation\ValidationException;
 use Closure;
 use Flight;
+use flight\net\Response;
 use ReflectionFunction;
 use ReflectionMethod;
 use ReflectionNamedType;
@@ -216,9 +217,18 @@ final class Router
 
                 return;
             } catch (ValidationException $e) {
+                $errors = $e->errors();
+                $message = 'Проверьте введенные данные.';
+                foreach ($errors as $messages) {
+                    if (isset($messages[0]) && trim($messages[0]) !== '') {
+                        $message = $messages[0];
+                        break;
+                    }
+                }
+
                 $this->respondJson([
-                    'message' => 'Validation failed',
-                    'errors' => $e->errors(),
+                    'message' => $message,
+                    'errors' => $errors,
                 ], 422);
 
                 return;
@@ -371,13 +381,14 @@ final class Router
 
     private function respondJson(array $payload, int $status): void
     {
-        $httpStatus = ($status >= 100 && $status <= 599) ? $status : 500;
-
-        http_response_code($httpStatus);
-        header('Content-Type: application/json; charset=utf-8');
-
-        $encoded = json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-        echo $encoded === false ? '{"message":"JSON encoding error"}' : $encoded;
+        $httpStatus = array_key_exists($status, Response::$codes) ? $status : 500;
+        Flight::json(
+            $payload,
+            $httpStatus,
+            true,
+            'utf-8',
+            JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES,
+        );
     }
 
     private function invokeCallable(callable|array $callable, array $routeParams, Request $request): mixed

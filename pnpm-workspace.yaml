@@ -2,3 +2,7 @@ ignoredBuiltDependencies:
   - '@tailwindcss/oxide'
   - esbuild
   - vue-demi
+
+overrides:
+  # Fix GHSA-g3hv-75wg-m249 in the TypeScript ESLint parser toolchain.
+  '@typescript-eslint/typescript-estree>minimatch': 11.0.8

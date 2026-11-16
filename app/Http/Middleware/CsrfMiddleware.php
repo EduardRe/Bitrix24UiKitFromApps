@@ -45,7 +45,7 @@ final class CsrfMiddleware
         $sessionToken = (string) ($_SESSION[self::TOKEN_KEY] ?? '');
 
         if ($provided === '' || $sessionToken === '' || ! hash_equals($sessionToken, $provided)) {
-            throw new HttpException(419, [
+            throw new HttpException(403, [
                 'message' => 'CSRF token mismatch',
             ]);
         }

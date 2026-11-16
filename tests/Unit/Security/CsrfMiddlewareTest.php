@@ -45,7 +45,7 @@ final class CsrfMiddlewareTest extends TestCase
         $request = Request::create('/api/v1/ping', 'POST');
 
         $this->expectException(HttpException::class);
-        $this->expectExceptionCode(419);
+        $this->expectExceptionCode(403);
 
         (new CsrfMiddleware)->handle(
             ['uri' => '/api/v1/ping', 'request' => $request],

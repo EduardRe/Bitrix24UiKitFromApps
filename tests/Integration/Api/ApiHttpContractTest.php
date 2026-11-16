@@ -31,6 +31,46 @@ final class ApiHttpContractTest extends TestCase
         self::assertStringStartsWith('application/json', $response['contentType']);
     }
 
+    public function test_validation_error_returns_first_field_message(): void
+    {
+        $response = HttpTestClient::postJsonWithCsrf($this->url('/v1'), $this->url('/api/v1/ping'), [
+            'limit' => 11,
+            'status' => 'unknown',
+        ]);
+        $payload = json_decode($response['body'], true, 512, JSON_THROW_ON_ERROR);
+
+        self::assertSame(422, $response['status'], $response['body']);
+        self::assertStringStartsWith('application/json', $response['contentType']);
+        self::assertSame('The limit may not be greater than 10.', $payload['message']);
+        self::assertArrayHasKey('limit', $payload['errors']);
+        self::assertArrayHasKey('status', $payload['errors']);
+    }
+
+    public function test_get_ping_without_required_parameters_returns_json422(): void
+    {
+        $response = HttpTestClient::get($this->url('/api/v1/ping'));
+        $payload = json_decode($response['body'], true, 512, JSON_THROW_ON_ERROR);
+
+        self::assertSame(422, $response['status'], $response['body']);
+        self::assertStringStartsWith('application/json', $response['contentType']);
+        self::assertSame('The limit field is required.', $payload['message']);
+        self::assertArrayHasKey('limit', $payload['errors']);
+        self::assertArrayHasKey('status', $payload['errors']);
+    }
+
+    public function test_post_without_csrf_token_returns_json403(): void
+    {
+        $response = HttpTestClient::postJson($this->url('/api/v1/ping'), [
+            'limit' => 2,
+            'status' => 'processing',
+        ]);
+        $payload = json_decode($response['body'], true, 512, JSON_THROW_ON_ERROR);
+
+        self::assertSame(403, $response['status'], $response['body']);
+        self::assertStringStartsWith('application/json', $response['contentType']);
+        self::assertSame('CSRF token mismatch', $payload['message']);
+    }
+
     private function url(string $path): string
     {
         return HttpTestClient::baseUrl().'/'.ltrim($path, '/');
